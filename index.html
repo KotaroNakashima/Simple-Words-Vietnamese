@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>シンプルワード - ベトナム語初級1200単語</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+      -webkit-tap-highlight-color:transparent;
+    }
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:#f3f4f6;
+      color:#111827;
+    }
+    h1{font-size:26px;margin-bottom:4px;}
+    p{margin:0;}
+
+    /* ===== ホーム（分野一覧） ===== */
+    #homeView{
+      max-width:960px;
+      margin:0 auto;
+      padding:32px 16px 40px;
+      text-align:center;
+    }
+    .home-subtitle{
+      font-size:14px;
+      color:#6b7280;
+      margin-bottom:24px;
+    }
+    .category-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:16px;
+    }
+    .category-card{
+      position:relative;
+      background:#ffffff;
+      border-radius:22px;
+      padding:18px 16px 16px;
+      text-align:left;
+      box-shadow:0 4px 16px rgba(15,23,42,0.06);
+      cursor:pointer;
+      overflow:hidden;
+      min-height:120px;
+      transition:transform .15s ease, box-shadow .15s ease;
+    }
+    .category-card:hover{
+      transform:translateY(-2px);
+      box-shadow:0 8px 24px rgba(15,23,42,0.12);
+    }
+    .cat-icon{
+      position:absolute;
+      right:14px;
+      top:12px;
+      font-size:26px;
+      opacity:.35;
+    }
+    .cat-title{
+      font-size:17px;
+      font-weight:600;
+      margin-bottom:6px;
+    }
+    .cat-sub{
+      font-size:13px;
+      color:#6b7280;
+      margin-bottom:10px;
+    }
+    .cat-count{
+      font-size:12px;
+      color:#9ca3af;
+    }
+
+    /* ===== 単語カード画面 ===== */
+    #cardView{
+      display:none;
+      max-width:960px;
+      margin:0 auto;
+      padding:16px 16px 24px;
+    }
+    .top-bar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:10px;
+      font-size:14px;
+      color:#4b5563;
+    }
+    .back-link{
+      cursor:pointer;
+    }
+    .category-label{
+      font-size:14px;
+      color:#6b7280;
+    }
+
+    .card-wrapper{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      margin:0;
+      min-height:calc(100vh - 220px);
+    }
+    .card{
+      position:relative;               /* ★スター配置用 */
+      background:#ffffff;
+      border-radius:28px;
+      box-shadow:0 10px 30px rgba(15,23,42,0.12);
+      padding:28px 20px 30px;
+      width:100%;
+      max-width:480px;
+      text-align:center;
+      cursor:pointer;
+      min-height:360px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    /* ★ 左上のスター */
+    .star-toggle{
+      position:absolute;
+      top:16px;
+      left:18px;
+      font-size:22px;
+      color:#d1d5db;         /* 未保存はうすいグレー */
+      cursor:pointer;
+      user-select:none;
+    }
+    .star-toggle.saved{
+      color:#facc15;         /* 保存済みで黄色 */
+    }
+
+    .counter{
+      font-size:13px;
+      color:#9ca3af;
+      margin-bottom:6px;
+    }
+    .en-word{
+      font-size:34px;
+      font-weight:700;
+      margin-bottom:8px;
+    }
+    .en-sentence{
+      font-size:16px;
+      color:#374151;
+    }
+    .divider{
+      width:60%;
+      height:1px;
+      background:#e5e7eb;
+      margin:18px auto 12px;
+    }
+
+    .jp-word{
+      font-size:24px;
+      font-weight:600;
+      margin-bottom:6px;
+      opacity:0;
+      visibility:hidden;
+      transition:opacity .25s ease;
+    }
+    .jp-sentence{
+      font-size:15px;
+      color:#374151;
+      opacity:0;
+      visibility:hidden;
+      transition:opacity .25s ease;
+    }
+    .card.show-jp .jp-word,
+    .card.show-jp .jp-sentence{
+      opacity:1;
+      visibility:visible;
+    }
+
+    .hint{
+      font-size:13px;
+      color:#6b7280;
+      margin-bottom:10px;
+      text-align:center;
+    }
+
+    /* ★ 保存済みが無いときのメッセージ */
+    .empty-message{
+      display:none;
+      font-size:14px;
+      color:#6b7280;
+      text-align:center;
+      margin:8px 0 4px;
+    }
+
+    /* ★ スライダー */
+    .slider-wrap{
+      max-width:420px;
+      margin:0 auto 4px;
+      padding:0 8px 12px;
+    }
+    #cardSlider{
+      width:100%;
+      -webkit-appearance:none;
+      appearance:none;
+      height:6px;
+      border-radius:999px;
+      background:#e5e7eb;
+      outline:none;
+      cursor:pointer;
+    }
+    #cardSlider::-webkit-slider-thumb{
+      -webkit-appearance:none;
+      appearance:none;
+      width:18px;
+      height:18px;
+      border-radius:50%;
+      background:#999999;
+      box-shadow:0 2px 6px rgba(0,0,0,0.18);
+      border:none;
+      margin-top:-6px;
+    }
+    #cardSlider::-moz-range-thumb{
+      width:18px;
+      height:18px;
+      border-radius:50%;
+      background:#999999;
+      box-shadow:0 2px 6px rgba(0,0,0,0.18);
+      border:none;
+    }
+    #cardSlider::-moz-range-track{
+      background:#e5e7eb;
+      height:6px;
+      border-radius:999px;
+    }
+
+    /* ===== Aboutビュー ===== */
+    #aboutView{
+      display:none;
+      max-width:960px;
+      margin:0 auto;
+      padding:24px 16px 32px;
+    }
+    #aboutView h2{
+      font-size:22px;
+      font-weight:700;
+      margin-bottom:16px;
+    }
+    #aboutView p{
+      font-size:14px;
+      line-height:1.8;
+      color:#374151;
+      margin-bottom:12px;
+    }
+
+    @media (max-width:640px){
+      .card{min-height:340px;}
+      .category-grid{gap:12px;}
+    }
+    .stats{
+  width: 92%;
+  max-width: 520px;
+  margin: 10px auto 18px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  color: #222;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.stats div{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stats div + div{
+  border-top: 1px solid rgba(0,0,0,0.06);
+  margin-top: 6px;
+  padding-top: 6px;
+}
+
+@media (min-width: 480px){
+  .stats{ font-size: 15px; }
+}
+/* ===== 音声ON/OFFトグル ===== */
+.settings{
+  width:92%;
+  max-width:520px;
+  margin: 0 auto 18px;
+  display:flex;
+  justify-content:center;
+}
+
+.toggle{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:#ffffff;
+  padding:10px 12px;
+  border-radius:14px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.06);
+  cursor:pointer;
+  user-select:none;
+}
+
+.toggle input{
+  display:none;
+}
+
+.slider-ui{
+  width:44px;
+  height:24px;
+  background:#e5e7eb;
+  border-radius:999px;
+  position:relative;
+  transition:.2s;
+}
+
+.slider-ui::after{
+  content:"";
+  position:absolute;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#ffffff;
+  top:3px;
+  left:3px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.18);
+  transition:.2s;
+}
+
+.toggle input:checked + .slider-ui{
+  background:#22c55e;
+}
+.toggle input:checked + .slider-ui::after{
+  transform:translateX(20px);
+}
+
+.toggle-text{
+  font-size:14px;
+  color:#374151;
+}
+  </style>
+  
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff">
+
+</head>
+<body>
+
+<!-- ================= ホーム画面 ================= -->
+<div id="homeView">
+  <h1>Simple Words ベトナム語</h1>
+  <p class="home-subtitle">初級ベトナム語1200をテーマ別に収録 </p>
+  <div class="stats">
+  <div id="streak">🔥 連続学習：0日</div>
+  <div id="totalDays">📅 累計学習：0日</div>
+</div>
+
+ <div class="category-grid">
+  <div class="category-card" data-id="basic">
+      <div class="cat-icon">🧩</div>
+      <div class="cat-title">基本単語</div>
+      <div class="cat-sub">và, có thểなど</div>
+      <div class="cat-count">100語</div>
+    </div>
+    
+    <div class="category-card" data-id="verb">
+      <div class="cat-icon">🚶‍♂️</div>
+      <div class="cat-title">動詞</div>
+      <div class="cat-sub">đi, làmなど</div>
+      <div class="cat-count">200語</div>
+    </div>
+
+    <div class="category-card" data-id="noun">
+      <div class="cat-icon">🍎</div>
+      <div class="cat-title">名詞</div>
+      <div class="cat-sub">táo, gia đìnhなど</div>
+      <div class="cat-count">600語</div>
+    </div>
+
+    <div class="category-card" data-id="adjective">
+      <div class="cat-icon">✨</div>
+      <div class="cat-title">形容詞</div>
+      <div class="cat-sub">lớn, vuiなど</div>
+      <div class="cat-count">150語</div>
+    </div>
+
+    <div class="category-card" data-id="adverb">
+      <div class="cat-icon">⏰</div>
+      <div class="cat-title">副詞</div>
+      <div class="cat-sub">nhanh, rấtなど</div>
+      <div class="cat-count">100語</div>
+    </div>
+
+    <div class="category-card" data-id="preposition">
+      <div class="cat-icon">📍</div>
+      <div class="cat-title">前置詞</div>
+      <div class="cat-sub">ở, trongなど</div>
+      <div class="cat-count">50語</div>
+    </div>
+    
+    <!-- ★ 保存済みカテゴリ -->
+    <div class="category-card" data-id="saved">
+      <div class="cat-icon">⭐</div>
+      <div class="cat-title">保存済み</div>
+      <div class="cat-sub">お気に入りの単語</div>
+      <div class="cat-count" id="savedCount">0語</div>
+    </div>
+
+    <!-- ★ Pocket Words情報カード（保存済みの右） -->
+    <div class="category-card" data-id="about">
+      <div class="cat-icon">📘</div>
+      <div class="cat-title">Simple Words</div>
+      <div class="cat-sub">アプリについて</div>
+      <div class="cat-count">Info</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= About画面 ================= -->
+<div id="aboutView">
+  <div class="top-bar" style="margin-bottom:16px;">
+    <div class="back-link" onclick="backFromAbout()">← テーマ一覧へ</div>
+  </div>
+
+  <h2>📘 Simple Wordsについて</h2>
+
+  <p>
+    Simple Wordsは、スマホで気軽に外国語の単語を覚えられるように作られた単語カードアプリです。
+  </p>
+  <p>
+    開発者自身も、たくさんの言語を学んできた経験があり、
+    「シンプルで分かりやすい単語帳が欲しい」という思いから開発を始めました。
+  </p>
+  <p>
+    Simple Wordsを通して、世界の言語や文化に触れていただけたら嬉しいです。
+  </p>
+</div>
+
+<!-- ================= 単語カード画面 ================= -->
+<div id="cardView">
+  <div class="top-bar">
+    <div class="back-link" id="backLink">← テーマ一覧へ</div>
+    <div class="category-label" id="categoryLabel"></div>
+  </div>
+
+  <div class="card-wrapper">
+    <div class="card" id="card">
+      <div class="star-toggle" id="starToggle">☆</div> <!-- ★スター -->
+      <div class="counter" id="counterText">1 / 2</div>
+      <div class="en-word" id="enWord">nước</div>
+      <div class="en-sentence" id="enSentence">Tôi uống nước mỗi ngày.</div>
+      <div class="divider"></div>
+      <div class="jp-word" id="jpWord">水</div>
+      <div class="jp-sentence" id="jpSentence">私は毎日水を飲みます。</div>
+    </div>
+  </div>
+
+  <p class="empty-message" id="emptySavedMessage">まだ保存された単語がありません。</p>
+
+  <p class="hint">📌 カードを1回タップ＝日本語表示＋音声 / 2回タップ＝次の単語へ</p>
+
+  <div class="slider-wrap" id="sliderWrap">
+    <input type="range" id="cardSlider" min="1" max="2" value="1">
+  </div>
+</div>
+
+<script>
+  // ===== 単語データ：各分野 2語ずつ（後で1200語に拡張OK） =====
+  const wordSets = {
+  basic: [
+  { en:"tôi", jp:"私", enSentence:"", jpSentence:"" },
+  { en:"bạn", jp:"あなた", enSentence:"", jpSentence:"" },
+  { en:"anh", jp:"兄／（男性の）あなた", enSentence:"", jpSentence:"" },
+  { en:"chị", jp:"姉／（女性の）あなた", enSentence:"", jpSentence:"" },
+  { en:"em", jp:"弟・妹／年下の人", enSentence:"", jpSentence:"" },
+  { en:"nó", jp:"彼・彼女・それ", enSentence:"", jpSentence:"" },
+  { en:"chúng tôi", jp:"私たち（聞き手を含まない）", enSentence:"", jpSentence:"" },
+  { en:"chúng ta", jp:"私たち（聞き手を含む）", enSentence:"", jpSentence:"" },
+  { en:"các bạn", jp:"あなたたち", enSentence:"", jpSentence:"" },
+  { en:"họ", jp:"彼ら／彼女たち", enSentence:"", jpSentence:"" },
+
+  { en:"này", jp:"この／これ", enSentence:"", jpSentence:"" },
+  { en:"đó", jp:"その／それ", enSentence:"", jpSentence:"" },
+  { en:"kia", jp:"あの／あれ", enSentence:"", jpSentence:"" },
+  { en:"đây", jp:"ここ", enSentence:"", jpSentence:"" },
+
+  { en:"một", jp:"1／一つ", enSentence:"", jpSentence:"" },
+  { en:"những", jp:"〜たち（複数）", enSentence:"", jpSentence:"" },
+
+  { en:"là", jp:"〜である", enSentence:"", jpSentence:"" },
+  { en:"không", jp:"〜ない／いいえ", enSentence:"", jpSentence:"" },
+  { en:"có", jp:"ある／いる／はい", enSentence:"", jpSentence:"" },
+
+  { en:"đã", jp:"〜した（過去）", enSentence:"", jpSentence:"" },
+  { en:"đang", jp:"〜している（進行）", enSentence:"", jpSentence:"" },
+  { en:"sẽ", jp:"〜する（未来）", enSentence:"", jpSentence:"" },
+
+  { en:"và", jp:"そして／〜と", enSentence:"", jpSentence:"" },
+  { en:"nhưng", jp:"しかし", enSentence:"", jpSentence:"" },
+  { en:"hoặc", jp:"または", enSentence:"", jpSentence:"" },
+
+  { en:"vì", jp:"なぜなら／〜だから", enSentence:"", jpSentence:"" },
+  { en:"nên", jp:"だから／それで", enSentence:"", jpSentence:"" },
+  { en:"nếu", jp:"もし", enSentence:"", jpSentence:"" },
+  { en:"thì", jp:"（〜なら）〜だ", enSentence:"", jpSentence:"" },
+
+  { en:"ở", jp:"〜に／〜で（場所）", enSentence:"", jpSentence:"" },
+  { en:"với", jp:"〜と／〜と一緒に", enSentence:"", jpSentence:"" },
+  { en:"cho", jp:"〜に（与える）／〜のために", enSentence:"", jpSentence:"" },
+  { en:"từ", jp:"〜から", enSentence:"", jpSentence:"" },
+  { en:"đến", jp:"〜まで／〜へ", enSentence:"", jpSentence:"" },
+
+  { en:"rất", jp:"とても", enSentence:"", jpSentence:"" },
+  { en:"cũng", jp:"〜も", enSentence:"", jpSentence:"" },
+  { en:"chỉ", jp:"ただ〜だけ", enSentence:"", jpSentence:"" },
+  { en:"vẫn", jp:"まだ／依然として", enSentence:"", jpSentence:"" },
+
+  { en:"ai", jp:"誰", enSentence:"", jpSentence:"" },
+  { en:"gì", jp:"何", enSentence:"", jpSentence:"" },
+  { en:"nào", jp:"どの／どれ", enSentence:"", jpSentence:"" },
+  { en:"khi", jp:"いつ", enSentence:"", jpSentence:"" },
+  { en:"sao", jp:"なぜ／どうして", enSentence:"", jpSentence:"" },
+  { en:"bao nhiêu", jp:"いくら／どれくらい", enSentence:"", jpSentence:"" },
+  { en:"mấy", jp:"いくつ／何人", enSentence:"", jpSentence:"" },
+
+  { en:"chẳng", jp:"全然〜ない", enSentence:"", jpSentence:"" },
+  { en:"chưa", jp:"まだ〜していない", enSentence:"", jpSentence:"" },
+
+  { en:"hai", jp:"2", enSentence:"", jpSentence:"" },
+  { en:"ba", jp:"3", enSentence:"", jpSentence:"" },
+  { en:"bốn", jp:"4", enSentence:"", jpSentence:"" },
+  { en:"năm", jp:"5", enSentence:"", jpSentence:"" },
+  { en:"sáu", jp:"6", enSentence:"", jpSentence:"" },
+  { en:"bảy", jp:"7", enSentence:"", jpSentence:"" },
+  { en:"tám", jp:"8", enSentence:"", jpSentence:"" },
+  { en:"chín", jp:"9", enSentence:"", jpSentence:"" },
+  { en:"mười", jp:"10", enSentence:"", jpSentence:"" },
+
+  { en:"nhiều", jp:"多い／たくさん", enSentence:"", jpSentence:"" },
+  { en:"ít", jp:"少ない", enSentence:"", jpSentence:"" },
+  { en:"tất cả", jp:"全部", enSentence:"", jpSentence:"" },
+  { en:"mỗi", jp:"それぞれ／毎〜", enSentence:"", jpSentence:"" },
+
+  { en:"làm", jp:"する／作る", enSentence:"", jpSentence:"" },
+  { en:"đi", jp:"行く", enSentence:"", jpSentence:"" },
+
+  { en:"như", jp:"〜のように", enSentence:"", jpSentence:"" },
+  { en:"lại", jp:"また", enSentence:"", jpSentence:"" },
+  { en:"còn", jp:"まだ／残っている", enSentence:"", jpSentence:"" },
+  { en:"rồi", jp:"すでに", enSentence:"", jpSentence:"" },
+  { en:"nữa", jp:"さらに", enSentence:"", jpSentence:"" },
+  { en:"hết", jp:"全部／終わり", enSentence:"", jpSentence:"" },
+  { en:"thôi", jp:"だけ／やめる", enSentence:"", jpSentence:"" },
+
+  { en:"giờ", jp:"時間／時刻", enSentence:"", jpSentence:"" },
+  { en:"lúc", jp:"時／〜のとき", enSentence:"", jpSentence:"" },
+
+  { en:"trên", jp:"上", enSentence:"", jpSentence:"" },
+  { en:"dưới", jp:"下", enSentence:"", jpSentence:"" },
+  { en:"trong", jp:"中", enSentence:"", jpSentence:"" },
+  { en:"ngoài", jp:"外", enSentence:"", jpSentence:"" },
+  { en:"trước", jp:"前", enSentence:"", jpSentence:"" },
+  { en:"sau", jp:"後", enSentence:"", jpSentence:"" },
+
+  { en:"cùng", jp:"一緒に", enSentence:"", jpSentence:"" },
+  { en:"riêng", jp:"別々の", enSentence:"", jpSentence:"" },
+
+  { en:"mới", jp:"新しい", enSentence:"", jpSentence:"" },
+  { en:"cũ", jp:"古い", enSentence:"", jpSentence:"" },
+
+  { en:"đúng", jp:"正しい", enSentence:"", jpSentence:"" },
+  { en:"sai", jp:"間違い", enSentence:"", jpSentence:"" },
+
+  { en:"cần", jp:"必要だ", enSentence:"", jpSentence:"" },
+  { en:"muốn", jp:"欲しい／〜したい", enSentence:"", jpSentence:"" },
+  { en:"phải", jp:"〜しなければならない", enSentence:"", jpSentence:"" },
+  { en:"có thể", jp:"できる／可能", enSentence:"", jpSentence:"" },
+  { en:"được", jp:"OK／許可される", enSentence:"", jpSentence:"" },
+
+  { en:"hơn", jp:"より〜", enSentence:"", jpSentence:"" },
+  { en:"kém", jp:"劣る", enSentence:"", jpSentence:"" },
+
+  { en:"luôn", jp:"いつも", enSentence:"", jpSentence:"" },
+  { en:"thường", jp:"よく", enSentence:"", jpSentence:"" },
+  { en:"hay", jp:"よく／しばしば", enSentence:"", jpSentence:"" },
+  { en:"đôi khi", jp:"ときどき", enSentence:"", jpSentence:"" },
+
+  { en:"ngay", jp:"すぐに", enSentence:"", jpSentence:"" },
+  { en:"lâu", jp:"長く", enSentence:"", jpSentence:"" },
+
+  { en:"thêm", jp:"追加で", enSentence:"", jpSentence:"" },
+  { en:"xong", jp:"終わる", enSentence:"", jpSentence:"" },
+  { en:"rồi xong", jp:"完全に終わる", enSentence:"", jpSentence:"" },
+  { en:"vâng", jp:"はい（丁寧）", enSentence:"", jpSentence:"" }
+  ],
+
+  // 他カテゴリはそのまま（必要なら後で追加）
+  verb: [
+  { en:"đi", enSentence:"", jp:"行く", jpSentence:"" },
+  { en:"đến", enSentence:"", jp:"来る／到着する", jpSentence:"" },
+  { en:"ở", enSentence:"", jp:"いる／住む", jpSentence:"" },
+  { en:"về", enSentence:"", jp:"帰る", jpSentence:"" },
+  { en:"ăn", enSentence:"", jp:"食べる", jpSentence:"" },
+  { en:"uống", enSentence:"", jp:"飲む", jpSentence:"" },
+  { en:"ngủ", enSentence:"", jp:"寝る", jpSentence:"" },
+  { en:"làm", enSentence:"", jp:"する／作る", jpSentence:"" },
+  { en:"học", enSentence:"", jp:"学ぶ", jpSentence:"" },
+  { en:"dạy", enSentence:"", jp:"教える", jpSentence:"" },
+  { en:"nói", enSentence:"", jp:"話す", jpSentence:"" },
+  { en:"nghe", enSentence:"", jp:"聞く", jpSentence:"" },
+  { en:"nhìn", enSentence:"", jp:"見る（意識的）", jpSentence:"" },
+  { en:"thấy", enSentence:"", jp:"見える／見つける", jpSentence:"" },
+  { en:"biết", enSentence:"", jp:"知っている", jpSentence:"" },
+  { en:"hiểu", enSentence:"", jp:"理解する", jpSentence:"" },
+  { en:"hỏi", enSentence:"", jp:"聞く／質問する", jpSentence:"" },
+  { en:"trả lời", enSentence:"", jp:"答える", jpSentence:"" },
+  { en:"đọc", enSentence:"", jp:"読む", jpSentence:"" },
+  { en:"viết", enSentence:"", jp:"書く", jpSentence:"" },
+  { en:"mua", enSentence:"", jp:"買う", jpSentence:"" },
+  { en:"bán", enSentence:"", jp:"売る", jpSentence:"" },
+  { en:"mở", enSentence:"", jp:"開ける／開く", jpSentence:"" },
+  { en:"đóng", enSentence:"", jp:"閉める／閉まる", jpSentence:"" },
+  { en:"bắt đầu", enSentence:"", jp:"始める", jpSentence:"" },
+  { en:"kết thúc", enSentence:"", jp:"終える", jpSentence:"" },
+  { en:"làm việc", enSentence:"", jp:"働く", jpSentence:"" },
+  { en:"nghỉ", enSentence:"", jp:"休む", jpSentence:"" },
+  { en:"chơi", enSentence:"", jp:"遊ぶ", jpSentence:"" },
+  { en:"chạy", enSentence:"", jp:"走る", jpSentence:"" },
+  { en:"đi bộ", enSentence:"", jp:"歩く", jpSentence:"" },
+  { en:"đứng", enSentence:"", jp:"立つ", jpSentence:"" },
+  { en:"ngồi", enSentence:"", jp:"座る", jpSentence:"" },
+  { en:"nằm", enSentence:"", jp:"横になる", jpSentence:"" },
+  { en:"mang", enSentence:"", jp:"持つ／身につける", jpSentence:"" },
+  { en:"lấy", enSentence:"", jp:"取る", jpSentence:"" },
+  { en:"đưa", enSentence:"", jp:"渡す", jpSentence:"" },
+  { en:"nhận", enSentence:"", jp:"受け取る", jpSentence:"" },
+  { en:"giữ", enSentence:"", jp:"保つ／持ち続ける", jpSentence:"" },
+  { en:"bỏ", enSentence:"", jp:"捨てる／やめる", jpSentence:"" },
+  { en:"tìm", enSentence:"", jp:"探す", jpSentence:"" },
+  { en:"gặp", enSentence:"", jp:"会う", jpSentence:"" },
+  { en:"gọi", enSentence:"", jp:"呼ぶ／電話する", jpSentence:"" },
+  { en:"đến thăm", enSentence:"", jp:"訪問する", jpSentence:"" },
+  { en:"giúp", enSentence:"", jp:"助ける", jpSentence:"" },
+  { en:"thích", enSentence:"", jp:"好き", jpSentence:"" },
+  { en:"yêu", enSentence:"", jp:"愛する", jpSentence:"" },
+  { en:"ghét", enSentence:"", jp:"嫌う", jpSentence:"" },
+  { en:"cần", enSentence:"", jp:"必要とする", jpSentence:"" },
+  { en:"muốn", enSentence:"", jp:"欲しい／〜したい", jpSentence:"" },
+  { en:"có", enSentence:"", jp:"持っている／ある", jpSentence:"" },
+  { en:"không có", enSentence:"", jp:"持っていない／ない", jpSentence:"" },
+  { en:"dùng", enSentence:"", jp:"使う", jpSentence:"" },
+  { en:"sử dụng", enSentence:"", jp:"使用する", jpSentence:"" },
+  { en:"nấu", enSentence:"", jp:"料理する", jpSentence:"" },
+  { en:"rửa", enSentence:"", jp:"洗う", jpSentence:"" },
+  { en:"dọn", enSentence:"", jp:"片付ける", jpSentence:"" },
+  { en:"quét", enSentence:"", jp:"掃く", jpSentence:"" },
+  { en:"lau", enSentence:"", jp:"拭く", jpSentence:"" },
+  { en:"sửa", enSentence:"", jp:"修理する", jpSentence:"" },
+  { en:"xây", enSentence:"", jp:"建てる", jpSentence:"" },
+  { en:"làm quen", enSentence:"", jp:"知り合う", jpSentence:"" },
+  { en:"kết bạn", enSentence:"", jp:"友達になる", jpSentence:"" },
+  { en:"cười", enSentence:"", jp:"笑う", jpSentence:"" },
+  { en:"khóc", enSentence:"", jp:"泣く", jpSentence:"" },
+  { en:"nghĩ", enSentence:"", jp:"考える", jpSentence:"" },
+  { en:"nhớ", enSentence:"", jp:"覚えている／恋しい", jpSentence:"" },
+  { en:"quên", enSentence:"", jp:"忘れる", jpSentence:"" },
+  { en:"tin", enSentence:"", jp:"信じる", jpSentence:"" },
+  { en:"lo", enSentence:"", jp:"心配する", jpSentence:"" },
+  { en:"sợ", enSentence:"", jp:"怖がる", jpSentence:"" },
+  { en:"hy vọng", enSentence:"", jp:"希望する", jpSentence:"" },
+  { en:"chờ", enSentence:"", jp:"待つ", jpSentence:"" },
+  { en:"đợi", enSentence:"", jp:"待つ", jpSentence:"" },
+  { en:"đến nơi", enSentence:"", jp:"到着する", jpSentence:"" },
+  { en:"rời", enSentence:"", jp:"離れる", jpSentence:"" },
+  { en:"rời đi", enSentence:"", jp:"立ち去る", jpSentence:"" },
+  { en:"quay lại", enSentence:"", jp:"戻る", jpSentence:"" },
+  { en:"trở về", enSentence:"", jp:"帰ってくる", jpSentence:"" },
+  { en:"ở lại", enSentence:"", jp:"残る", jpSentence:"" },
+  { en:"sống", enSentence:"", jp:"生きる／住む", jpSentence:"" },
+  { en:"chết", enSentence:"", jp:"死ぬ", jpSentence:"" },
+  { en:"sinh", enSentence:"", jp:"生まれる", jpSentence:"" },
+  { en:"lớn lên", enSentence:"", jp:"成長する", jpSentence:"" },
+  { en:"già", enSentence:"", jp:"老いる", jpSentence:"" },
+  { en:"trẻ", enSentence:"", jp:"若い", jpSentence:"" },
+  { en:"khỏe", enSentence:"", jp:"元気だ", jpSentence:"" },
+  { en:"mệt", enSentence:"", jp:"疲れる", jpSentence:"" },
+  { en:"đau", enSentence:"", jp:"痛む", jpSentence:"" },
+  { en:"khỏi", enSentence:"", jp:"治る", jpSentence:"" },
+  { en:"mặc", enSentence:"", jp:"着る", jpSentence:"" },
+  { en:"cởi", enSentence:"", jp:"脱ぐ", jpSentence:"" },
+  { en:"thay", enSentence:"", jp:"替える", jpSentence:"" },
+  { en:"mang giày", enSentence:"", jp:"靴を履く", jpSentence:"" },
+  { en:"đội", enSentence:"", jp:"かぶる", jpSentence:"" },
+  { en:"đeo", enSentence:"", jp:"身につける", jpSentence:"" },
+  { en:"cắt", enSentence:"", jp:"切る", jpSentence:"" },
+  { en:"gọt", enSentence:"", jp:"皮をむく", jpSentence:"" },
+  { en:"nướng", enSentence:"", jp:"焼く", jpSentence:"" },
+  { en:"chiên", enSentence:"", jp:"揚げる／炒める", jpSentence:"" },
+  { en:"luộc", enSentence:"", jp:"ゆでる", jpSentence:"" },
+  { en:"hấp", enSentence:"", jp:"蒸す", jpSentence:"" },
+  { en:"pha", enSentence:"", jp:"混ぜる／作る（飲み物）", jpSentence:"" },
+  { en:"uống nước", enSentence:"", jp:"水を飲む", jpSentence:"" },
+  { en:"ăn cơm", enSentence:"", jp:"ご飯を食べる", jpSentence:"" },
+  { en:"ăn sáng", enSentence:"", jp:"朝食をとる", jpSentence:"" },
+  { en:"ăn trưa", enSentence:"", jp:"昼食をとる", jpSentence:"" },
+  { en:"ăn tối", enSentence:"", jp:"夕食をとる", jpSentence:"" },
+  { en:"đặt", enSentence:"", jp:"注文する／置く", jpSentence:"" },
+  { en:"gọi món", enSentence:"", jp:"注文する（料理）", jpSentence:"" },
+  { en:"trả tiền", enSentence:"", jp:"支払う", jpSentence:"" },
+  { en:"trả", enSentence:"", jp:"返す／支払う", jpSentence:"" },
+  { en:"cho", enSentence:"", jp:"あげる／与える", jpSentence:"" },
+  { en:"mượn", enSentence:"", jp:"借りる", jpSentence:"" },
+  { en:"vay", enSentence:"", jp:"借金する／借りる", jpSentence:"" },
+  { en:"trả lại", enSentence:"", jp:"返す", jpSentence:"" },
+  { en:"gửi", enSentence:"", jp:"送る／預ける", jpSentence:"" },
+  { en:"nhận được", enSentence:"", jp:"受け取る", jpSentence:"" },
+  { en:"chuyển", enSentence:"", jp:"移す／送金する", jpSentence:"" },
+  { en:"mang theo", enSentence:"", jp:"持っていく", jpSentence:"" },
+  { en:"học hỏi", enSentence:"", jp:"学ぶ／学習する", jpSentence:"" },
+  { en:"luyện tập", enSentence:"", jp:"練習する", jpSentence:"" },
+  { en:"tập", enSentence:"", jp:"練習する／運動する", jpSentence:"" },
+  { en:"thi", enSentence:"", jp:"試験を受ける", jpSentence:"" },
+  { en:"đỗ", enSentence:"", jp:"合格する", jpSentence:"" },
+  { en:"trượt", enSentence:"", jp:"不合格になる", jpSentence:"" },
+  { en:"làm bài", enSentence:"", jp:"問題を解く", jpSentence:"" },
+  { en:"giải thích", enSentence:"", jp:"説明する", jpSentence:"" },
+  { en:"nói chuyện", enSentence:"", jp:"会話する", jpSentence:"" },
+  { en:"thảo luận", enSentence:"", jp:"議論する", jpSentence:"" },
+  { en:"đồng ý", enSentence:"", jp:"同意する", jpSentence:"" },
+  { en:"phản đối", enSentence:"", jp:"反対する", jpSentence:"" },
+  { en:"chọn", enSentence:"", jp:"選ぶ", jpSentence:"" },
+  { en:"quyết định", enSentence:"", jp:"決める", jpSentence:"" },
+  { en:"thay đổi", enSentence:"", jp:"変える／変わる", jpSentence:"" },
+  { en:"giữ nguyên", enSentence:"", jp:"そのままにする", jpSentence:"" },
+  { en:"bắt", enSentence:"", jp:"捕まえる", jpSentence:"" },
+  { en:"thả", enSentence:"", jp:"放す", jpSentence:"" },
+  { en:"mở ra", enSentence:"", jp:"開ける", jpSentence:"" },
+  { en:"đóng lại", enSentence:"", jp:"閉める", jpSentence:"" },
+  { en:"bật", enSentence:"", jp:"つける", jpSentence:"" },
+  { en:"tắt", enSentence:"", jp:"消す", jpSentence:"" },
+  { en:"sạc", enSentence:"", jp:"充電する", jpSentence:"" },
+  { en:"dùng máy", enSentence:"", jp:"機械を使う", jpSentence:"" },
+  { en:"gọi điện", enSentence:"", jp:"電話する", jpSentence:"" },
+  { en:"nhắn tin", enSentence:"", jp:"メッセージを送る", jpSentence:"" },
+  { en:"trả lời tin nhắn", enSentence:"", jp:"返信する", jpSentence:"" },
+  { en:"chụp", enSentence:"", jp:"撮る（写真）", jpSentence:"" },
+  { en:"quay", enSentence:"", jp:"撮影する（動画）", jpSentence:"" },
+  { en:"xem", enSentence:"", jp:"見る", jpSentence:"" },
+  { en:"nghe nhạc", enSentence:"", jp:"音楽を聴く", jpSentence:"" },
+  { en:"xem phim", enSentence:"", jp:"映画を見る", jpSentence:"" },
+  { en:"đọc báo", enSentence:"", jp:"新聞を読む", jpSentence:"" },
+  { en:"học tiếng", enSentence:"", jp:"言語を学ぶ", jpSentence:"" },
+  { en:"dịch", enSentence:"", jp:"翻訳する", jpSentence:"" },
+  { en:"nói lại", enSentence:"", jp:"言い直す", jpSentence:"" },
+  { en:"lặp lại", enSentence:"", jp:"繰り返す", jpSentence:"" },
+  { en:"phát âm", enSentence:"", jp:"発音する", jpSentence:"" },
+  { en:"sửa lỗi", enSentence:"", jp:"修正する", jpSentence:"" },
+  { en:"ghi nhớ", enSentence:"", jp:"記憶する", jpSentence:"" },
+  { en:"đi du lịch", enSentence:"", jp:"旅行する", jpSentence:"" },
+  { en:"tham quan", enSentence:"", jp:"観光する", jpSentence:"" },
+  { en:"chụp ảnh", enSentence:"", jp:"写真を撮る", jpSentence:"" },
+  { en:"đặt phòng", enSentence:"", jp:"部屋を予約する", jpSentence:"" },
+  { en:"trả phòng", enSentence:"", jp:"チェックアウトする", jpSentence:"" },
+  { en:"đến sân bay", enSentence:"", jp:"空港に行く", jpSentence:"" },
+  { en:"bay", enSentence:"", jp:"飛ぶ", jpSentence:"" },
+  { en:"hạ cánh", enSentence:"", jp:"着陸する", jpSentence:"" },
+  { en:"lên xe", enSentence:"", jp:"乗る", jpSentence:"" },
+  { en:"xuống xe", enSentence:"", jp:"降りる", jpSentence:"" },
+  { en:"lái", enSentence:"", jp:"運転する", jpSentence:"" },
+  { en:"dừng", enSentence:"", jp:"止まる", jpSentence:"" },
+  { en:"rẽ", enSentence:"", jp:"曲がる", jpSentence:"" },
+  { en:"quay đầu", enSentence:"", jp:"Uターンする", jpSentence:"" },
+  { en:"băng qua", enSentence:"", jp:"横断する", jpSentence:"" },
+  { en:"đi vào", enSentence:"", jp:"入る", jpSentence:"" },
+  { en:"đi ra", enSentence:"", jp:"出る", jpSentence:"" },
+  { en:"leo", enSentence:"", jp:"登る", jpSentence:"" },
+  { en:"trèo", enSentence:"", jp:"よじ登る", jpSentence:"" },
+  { en:"ngã", enSentence:"", jp:"転ぶ", jpSentence:"" },
+  { en:"đứng dậy", enSentence:"", jp:"立ち上がる", jpSentence:"" },
+  { en:"ngồi xuống", enSentence:"", jp:"座る", jpSentence:"" },
+  { en:"mang về", enSentence:"", jp:"持ち帰る", jpSentence:"" },
+  { en:"bỏ vào", enSentence:"", jp:"入れる", jpSentence:"" },
+  { en:"lấy ra", enSentence:"", jp:"取り出す", jpSentence:"" },
+  { en:"đặt xuống", enSentence:"", jp:"置く", jpSentence:"" },
+  { en:"nâng", enSentence:"", jp:"持ち上げる", jpSentence:"" },
+  { en:"kéo", enSentence:"", jp:"引く", jpSentence:"" },
+  { en:"đẩy", enSentence:"", jp:"押す", jpSentence:"" },
+  { en:"giữ chặt", enSentence:"", jp:"しっかり持つ", jpSentence:"" },
+  { en:"cảm ơn", enSentence:"", jp:"感謝する", jpSentence:"" },
+  { en:"xin lỗi", enSentence:"", jp:"謝る", jpSentence:"" },
+  { en:"chào", enSentence:"", jp:"挨拶する", jpSentence:"" },
+  { en:"tạm biệt", enSentence:"", jp:"別れを告げる", jpSentence:"" },
+  { en:"chúc", enSentence:"", jp:"祝う／願う", jpSentence:"" },
+  { en:"mời", enSentence:"", jp:"招く／勧める", jpSentence:"" },
+  { en:"hẹn", enSentence:"", jp:"約束する", jpSentence:"" },
+  { en:"gặp lại", enSentence:"", jp:"また会う", jpSentence:"" },
+  { en:"chuẩn bị", enSentence:"", jp:"準備する", jpSentence:"" },
+  { en:"hoàn thành", enSentence:"", jp:"完了する", jpSentence:"" }
+],
+  noun: [
+  { en:"người", enSentence:"", jp:"人", jpSentence:"" },
+  { en:"đàn ông", enSentence:"", jp:"男性", jpSentence:"" },
+  { en:"phụ nữ", enSentence:"", jp:"女性", jpSentence:"" },
+  { en:"trẻ em", enSentence:"", jp:"子どもたち", jpSentence:"" },
+  { en:"em bé", enSentence:"", jp:"赤ちゃん", jpSentence:"" },
+  { en:"gia đình", enSentence:"", jp:"家族", jpSentence:"" },
+  { en:"bố", enSentence:"", jp:"父（口語）", jpSentence:"" },
+  { en:"mẹ", enSentence:"", jp:"母", jpSentence:"" },
+  { en:"cha", enSentence:"", jp:"父（文語）", jpSentence:"" },
+  { en:"mẹ", enSentence:"", jp:"母", jpSentence:"" },
+  { en:"anh", enSentence:"", jp:"兄／年上の男性", jpSentence:"" },
+  { en:"chị", enSentence:"", jp:"姉／年上の女性", jpSentence:"" },
+  { en:"em", enSentence:"", jp:"弟・妹／年下の人", jpSentence:"" },
+  { en:"ông", enSentence:"", jp:"祖父／年配の男性", jpSentence:"" },
+  { en:"bà", enSentence:"", jp:"祖母／年配の女性", jpSentence:"" },
+  { en:"con trai", enSentence:"", jp:"息子", jpSentence:"" },
+  { en:"con gái", enSentence:"", jp:"娘", jpSentence:"" },
+  { en:"bạn", enSentence:"", jp:"友達", jpSentence:"" },
+  { en:"bạn bè", enSentence:"", jp:"友達たち", jpSentence:"" },
+  { en:"hàng xóm", enSentence:"", jp:"近所の人", jpSentence:"" },
+  { en:"người quen", enSentence:"", jp:"知り合い", jpSentence:"" },
+  { en:"khách", enSentence:"", jp:"客", jpSentence:"" },
+  { en:"chủ", enSentence:"", jp:"所有者／店主", jpSentence:"" },
+  { en:"nhân viên", enSentence:"", jp:"従業員", jpSentence:"" },
+  { en:"học sinh", enSentence:"", jp:"小中高生", jpSentence:"" },
+  { en:"sinh viên", enSentence:"", jp:"大学生", jpSentence:"" },
+  { en:"giáo viên", enSentence:"", jp:"教師", jpSentence:"" },
+  { en:"bác sĩ", enSentence:"", jp:"医師", jpSentence:"" },
+  { en:"y tá", enSentence:"", jp:"看護師", jpSentence:"" },
+  { en:"công nhân", enSentence:"", jp:"労働者", jpSentence:"" },
+  { en:"nông dân", enSentence:"", jp:"農民", jpSentence:"" },
+  { en:"tài xế", enSentence:"", jp:"運転手", jpSentence:"" },
+  { en:"cảnh sát", enSentence:"", jp:"警察", jpSentence:"" },
+  { en:"lính", enSentence:"", jp:"兵士", jpSentence:"" },
+  { en:"người bán", enSentence:"", jp:"売り手", jpSentence:"" },
+  { en:"người mua", enSentence:"", jp:"買い手", jpSentence:"" },
+  { en:"người dùng", enSentence:"", jp:"利用者", jpSentence:"" },
+  { en:"người dân", enSentence:"", jp:"市民", jpSentence:"" },
+  { en:"người nước ngoài", enSentence:"", jp:"外国人", jpSentence:"" },
+  { en:"khách du lịch", enSentence:"", jp:"観光客", jpSentence:"" },
+  { en:"người già", enSentence:"", jp:"高齢者", jpSentence:"" },
+  { en:"trẻ nhỏ", enSentence:"", jp:"幼児", jpSentence:"" },
+  { en:"người lớn", enSentence:"", jp:"大人", jpSentence:"" },
+  { en:"con người", enSentence:"", jp:"人間", jpSentence:"" },
+  { en:"dân số", enSentence:"", jp:"人口", jpSentence:"" },
+  { en:"nhóm", enSentence:"", jp:"グループ", jpSentence:"" },
+  { en:"đội", enSentence:"", jp:"チーム", jpSentence:"" },
+  { en:"lớp", enSentence:"", jp:"クラス", jpSentence:"" },
+  { en:"cộng đồng", enSentence:"", jp:"共同体", jpSentence:"" },
+  { en:"xã hội", enSentence:"", jp:"社会", jpSentence:"" },
+
+  { en:"đầu", enSentence:"", jp:"頭", jpSentence:"" },
+  { en:"tóc", enSentence:"", jp:"髪", jpSentence:"" },
+  { en:"mặt", enSentence:"", jp:"顔", jpSentence:"" },
+  { en:"mắt", enSentence:"", jp:"目", jpSentence:"" },
+  { en:"mũi", enSentence:"", jp:"鼻", jpSentence:"" },
+  { en:"miệng", enSentence:"", jp:"口", jpSentence:"" },
+  { en:"tai", enSentence:"", jp:"耳", jpSentence:"" },
+  { en:"răng", enSentence:"", jp:"歯", jpSentence:"" },
+  { en:"cổ", enSentence:"", jp:"首", jpSentence:"" },
+  { en:"vai", enSentence:"", jp:"肩", jpSentence:"" },
+  { en:"tay", enSentence:"", jp:"腕／手", jpSentence:"" },
+  { en:"cánh tay", enSentence:"", jp:"腕", jpSentence:"" },
+  { en:"bàn tay", enSentence:"", jp:"手のひら", jpSentence:"" },
+  { en:"ngón tay", enSentence:"", jp:"指", jpSentence:"" },
+  { en:"chân", enSentence:"", jp:"脚", jpSentence:"" },
+  { en:"bàn chân", enSentence:"", jp:"足", jpSentence:"" },
+  { en:"đầu gối", enSentence:"", jp:"ひざ", jpSentence:"" },
+  { en:"lưng", enSentence:"", jp:"背中", jpSentence:"" },
+  { en:"bụng", enSentence:"", jp:"お腹", jpSentence:"" },
+  { en:"ngực", enSentence:"", jp:"胸", jpSentence:"" },
+  { en:"tim", enSentence:"", jp:"心臓", jpSentence:"" },
+  { en:"máu", enSentence:"", jp:"血", jpSentence:"" },
+  { en:"xương", enSentence:"", jp:"骨", jpSentence:"" },
+  { en:"da", enSentence:"", jp:"皮膚", jpSentence:"" },
+  { en:"cơ thể", enSentence:"", jp:"体", jpSentence:"" },
+  { en:"sức khỏe", enSentence:"", jp:"健康", jpSentence:"" },
+  { en:"bệnh", enSentence:"", jp:"病気", jpSentence:"" },
+  { en:"thuốc", enSentence:"", jp:"薬", jpSentence:"" },
+  { en:"bác sĩ", enSentence:"", jp:"医師", jpSentence:"" },
+  { en:"bệnh viện", enSentence:"", jp:"病院", jpSentence:"" },
+  { en:"phòng khám", enSentence:"", jp:"診療所", jpSentence:"" },
+  { en:"đau", enSentence:"", jp:"痛み", jpSentence:"" },
+  { en:"sốt", enSentence:"", jp:"熱", jpSentence:"" },
+  { en:"cảm", enSentence:"", jp:"風邪", jpSentence:"" },
+  { en:"vết thương", enSentence:"", jp:"けが", jpSentence:"" },
+  { en:"tai nạn", enSentence:"", jp:"事故", jpSentence:"" },
+  { en:"chăm sóc", enSentence:"", jp:"ケア", jpSentence:"" },
+  { en:"điều trị", enSentence:"", jp:"治療", jpSentence:"" },
+  { en:"thể lực", enSentence:"", jp:"体力", jpSentence:"" },
+  { en:"tinh thần", enSentence:"", jp:"精神", jpSentence:"" },
+  { en:"mệt mỏi", enSentence:"", jp:"疲労", jpSentence:"" },
+  { en:"sức mạnh", enSentence:"", jp:"力", jpSentence:"" },
+  { en:"tuổi", enSentence:"", jp:"年齢", jpSentence:"" },
+  { en:"tuổi tác", enSentence:"", jp:"年齢（年齢層）", jpSentence:"" },
+  { en:"chiều cao", enSentence:"", jp:"身長", jpSentence:"" },
+  { en:"cân nặng", enSentence:"", jp:"体重", jpSentence:"" },
+  { en:"hơi thở", enSentence:"", jp:"息", jpSentence:"" },
+  { en:"giấc ngủ", enSentence:"", jp:"睡眠", jpSentence:"" },
+  { en:"giấc mơ", enSentence:"", jp:"夢", jpSentence:"" },
+  { en:"nghỉ ngơi", enSentence:"", jp:"休憩", jpSentence:"" },
+  { en:"thời gian", enSentence:"", jp:"時間", jpSentence:"" },
+  { en:"ngày", enSentence:"", jp:"日", jpSentence:"" },
+  { en:"tuần", enSentence:"", jp:"週", jpSentence:"" },
+  { en:"tháng", enSentence:"", jp:"月", jpSentence:"" },
+  { en:"năm", enSentence:"", jp:"年", jpSentence:"" },
+  { en:"hôm nay", enSentence:"", jp:"今日", jpSentence:"" },
+  { en:"hôm qua", enSentence:"", jp:"昨日", jpSentence:"" },
+  { en:"ngày mai", enSentence:"", jp:"明日", jpSentence:"" },
+  { en:"buổi sáng", enSentence:"", jp:"朝", jpSentence:"" },
+  { en:"buổi trưa", enSentence:"", jp:"昼", jpSentence:"" },
+  { en:"buổi chiều", enSentence:"", jp:"午後", jpSentence:"" },
+  { en:"buổi tối", enSentence:"", jp:"夜（夕方〜）", jpSentence:"" },
+  { en:"đêm", enSentence:"", jp:"夜", jpSentence:"" },
+  { en:"giờ", enSentence:"", jp:"時／時間", jpSentence:"" },
+  { en:"phút", enSentence:"", jp:"分", jpSentence:"" },
+  { en:"giây", enSentence:"", jp:"秒", jpSentence:"" },
+  { en:"lịch", enSentence:"", jp:"カレンダー", jpSentence:"" },
+  { en:"kỳ", enSentence:"", jp:"期間", jpSentence:"" },
+  { en:"lúc", enSentence:"", jp:"時点／とき", jpSentence:"" },
+  { en:"thời điểm", enSentence:"", jp:"時点", jpSentence:"" },
+  { en:"quá khứ", enSentence:"", jp:"過去", jpSentence:"" },
+  { en:"hiện tại", enSentence:"", jp:"現在", jpSentence:"" },
+  { en:"tương lai", enSentence:"", jp:"未来", jpSentence:"" },
+  { en:"đầu", enSentence:"", jp:"始め／頭", jpSentence:"" },
+  { en:"cuối", enSentence:"", jp:"終わり", jpSentence:"" },
+  { en:"số", enSentence:"", jp:"数", jpSentence:"" },
+  { en:"số một", enSentence:"", jp:"一番／1", jpSentence:"" },
+  { en:"số hai", enSentence:"", jp:"2", jpSentence:"" },
+  { en:"số ba", enSentence:"", jp:"3", jpSentence:"" },
+  { en:"số bốn", enSentence:"", jp:"4", jpSentence:"" },
+  { en:"số năm", enSentence:"", jp:"5", jpSentence:"" },
+  { en:"nhiều", enSentence:"", jp:"多い", jpSentence:"" },
+  { en:"ít", enSentence:"", jp:"少ない", jpSentence:"" },
+  { en:"lần", enSentence:"", jp:"回", jpSentence:"" },
+  { en:"khoảng", enSentence:"", jp:"約／範囲", jpSentence:"" },
+  { en:"lúc đầu", enSentence:"", jp:"最初", jpSentence:"" },
+  { en:"lúc cuối", enSentence:"", jp:"最後", jpSentence:"" },
+  { en:"thời hạn", enSentence:"", jp:"期限", jpSentence:"" },
+  { en:"dịp", enSentence:"", jp:"機会／折", jpSentence:"" },
+  { en:"ngày lễ", enSentence:"", jp:"祝日", jpSentence:"" },
+  { en:"sinh nhật", enSentence:"", jp:"誕生日", jpSentence:"" },
+  { en:"kỳ nghỉ", enSentence:"", jp:"休暇", jpSentence:"" },
+  { en:"mùa", enSentence:"", jp:"季節", jpSentence:"" },
+  { en:"mùa hè", enSentence:"", jp:"夏", jpSentence:"" },
+  { en:"mùa đông", enSentence:"", jp:"冬", jpSentence:"" },
+  { en:"mùa xuân", enSentence:"", jp:"春", jpSentence:"" },
+  { en:"mùa thu", enSentence:"", jp:"秋", jpSentence:"" },
+  { en:"giờ giấc", enSentence:"", jp:"時間帯／時刻", jpSentence:"" },
+  { en:"thời tiết", enSentence:"", jp:"天気", jpSentence:"" },
+  { en:"khí hậu", enSentence:"", jp:"気候", jpSentence:"" },
+  { en:"nơi", enSentence:"", jp:"場所", jpSentence:"" },
+  { en:"chỗ", enSentence:"", jp:"場所／席", jpSentence:"" },
+  { en:"nhà", enSentence:"", jp:"家", jpSentence:"" },
+  { en:"phòng", enSentence:"", jp:"部屋", jpSentence:"" },
+  { en:"bếp", enSentence:"", jp:"台所", jpSentence:"" },
+  { en:"phòng ngủ", enSentence:"", jp:"寝室", jpSentence:"" },
+  { en:"phòng tắm", enSentence:"", jp:"浴室", jpSentence:"" },
+  { en:"nhà vệ sinh", enSentence:"", jp:"トイレ", jpSentence:"" },
+  { en:"cửa", enSentence:"", jp:"ドア", jpSentence:"" },
+  { en:"cửa sổ", enSentence:"", jp:"窓", jpSentence:"" },
+  { en:"tường", enSentence:"", jp:"壁", jpSentence:"" },
+  { en:"sàn", enSentence:"", jp:"床", jpSentence:"" },
+  { en:"trần", enSentence:"", jp:"天井", jpSentence:"" },
+  { en:"bàn", enSentence:"", jp:"机／テーブル", jpSentence:"" },
+  { en:"ghế", enSentence:"", jp:"椅子", jpSentence:"" },
+  { en:"giường", enSentence:"", jp:"ベッド", jpSentence:"" },
+  { en:"tủ", enSentence:"", jp:"棚／クローゼット", jpSentence:"" },
+  { en:"đèn", enSentence:"", jp:"電灯", jpSentence:"" },
+  { en:"máy", enSentence:"", jp:"機械", jpSentence:"" },
+  { en:"thiết bị", enSentence:"", jp:"設備", jpSentence:"" },
+  { en:"trường", enSentence:"", jp:"学校", jpSentence:"" },
+  { en:"lớp học", enSentence:"", jp:"教室", jpSentence:"" },
+  { en:"văn phòng", enSentence:"", jp:"オフィス", jpSentence:"" },
+  { en:"công ty", enSentence:"", jp:"会社", jpSentence:"" },
+  { en:"cửa hàng", enSentence:"", jp:"店", jpSentence:"" },
+  { en:"siêu thị", enSentence:"", jp:"スーパー", jpSentence:"" },
+  { en:"chợ", enSentence:"", jp:"市場", jpSentence:"" },
+  { en:"nhà hàng", enSentence:"", jp:"レストラン", jpSentence:"" },
+  { en:"quán", enSentence:"", jp:"店", jpSentence:"" },
+  { en:"quán cà phê", enSentence:"", jp:"カフェ", jpSentence:"" },
+  { en:"bệnh viện", enSentence:"", jp:"病院", jpSentence:"" },
+  { en:"hiệu thuốc", enSentence:"", jp:"薬局", jpSentence:"" },
+  { en:"ngân hàng", enSentence:"", jp:"銀行", jpSentence:"" },
+  { en:"bưu điện", enSentence:"", jp:"郵便局", jpSentence:"" },
+  { en:"khách sạn", enSentence:"", jp:"ホテル", jpSentence:"" },
+  { en:"nhà ga", enSentence:"", jp:"駅", jpSentence:"" },
+  { en:"sân bay", enSentence:"", jp:"空港", jpSentence:"" },
+  { en:"đường", enSentence:"", jp:"道", jpSentence:"" },
+  { en:"phố", enSentence:"", jp:"通り", jpSentence:"" },
+  { en:"ngõ", enSentence:"", jp:"路地", jpSentence:"" },
+  { en:"cầu", enSentence:"", jp:"橋", jpSentence:"" },
+  { en:"bến xe", enSentence:"", jp:"バスターミナル", jpSentence:"" },
+  { en:"bãi đỗ xe", enSentence:"", jp:"駐車場", jpSentence:"" },
+  { en:"công viên", enSentence:"", jp:"公園", jpSentence:"" },
+  { en:"quảng trường", enSentence:"", jp:"広場", jpSentence:"" },
+  { en:"thành phố", enSentence:"", jp:"都市", jpSentence:"" },
+  { en:"làng", enSentence:"", jp:"村", jpSentence:"" },
+  { en:"quê", enSentence:"", jp:"故郷", jpSentence:"" },
+  { en:"nước", enSentence:"", jp:"国／水", jpSentence:"" },
+  { en:"thế giới", enSentence:"", jp:"世界", jpSentence:"" },
+  { en:"thức ăn", enSentence:"", jp:"食べ物", jpSentence:"" },
+  { en:"đồ ăn", enSentence:"", jp:"料理／食べ物", jpSentence:"" },
+  { en:"nước", enSentence:"", jp:"水", jpSentence:"" },
+  { en:"nước uống", enSentence:"", jp:"飲み物", jpSentence:"" },
+  { en:"cơm", enSentence:"", jp:"ご飯", jpSentence:"" },
+  { en:"bánh", enSentence:"", jp:"菓子／餅／パン類", jpSentence:"" },
+  { en:"bánh mì", enSentence:"", jp:"パン", jpSentence:"" },
+  { en:"phở", enSentence:"", jp:"フォー", jpSentence:"" },
+  { en:"bún", enSentence:"", jp:"ブン（米麺）", jpSentence:"" },
+  { en:"mì", enSentence:"", jp:"麺", jpSentence:"" },
+  { en:"gạo", enSentence:"", jp:"米", jpSentence:"" },
+  { en:"thịt", enSentence:"", jp:"肉", jpSentence:"" },
+  { en:"thịt heo", enSentence:"", jp:"豚肉", jpSentence:"" },
+  { en:"thịt bò", enSentence:"", jp:"牛肉", jpSentence:"" },
+  { en:"thịt gà", enSentence:"", jp:"鶏肉", jpSentence:"" },
+  { en:"cá", enSentence:"", jp:"魚", jpSentence:"" },
+  { en:"trứng", enSentence:"", jp:"卵", jpSentence:"" },
+  { en:"rau", enSentence:"", jp:"野菜", jpSentence:"" },
+  { en:"rau cải", enSentence:"", jp:"葉物野菜", jpSentence:"" },
+  { en:"củ", enSentence:"", jp:"根菜", jpSentence:"" },
+  { en:"quả", enSentence:"", jp:"果実", jpSentence:"" },
+  { en:"trái cây", enSentence:"", jp:"果物", jpSentence:"" },
+  { en:"táo", enSentence:"", jp:"りんご", jpSentence:"" },
+  { en:"chuối", enSentence:"", jp:"バナナ", jpSentence:"" },
+  { en:"cam", enSentence:"", jp:"オレンジ", jpSentence:"" },
+  { en:"xoài", enSentence:"", jp:"マンゴー", jpSentence:"" },
+  { en:"dưa", enSentence:"", jp:"メロン／瓜", jpSentence:"" },
+  { en:"cà chua", enSentence:"", jp:"トマト", jpSentence:"" },
+  { en:"hành", enSentence:"", jp:"ネギ／玉ねぎ", jpSentence:"" },
+  { en:"tỏi", enSentence:"", jp:"にんにく", jpSentence:"" },
+  { en:"muối", enSentence:"", jp:"塩", jpSentence:"" },
+  { en:"đường", enSentence:"", jp:"砂糖", jpSentence:"" },
+  { en:"tiêu", enSentence:"", jp:"胡椒", jpSentence:"" },
+  { en:"dầu", enSentence:"", jp:"油", jpSentence:"" },
+  { en:"nước mắm", enSentence:"", jp:"ヌクマム", jpSentence:"" },
+  { en:"canh", enSentence:"", jp:"スープ", jpSentence:"" },
+  { en:"súp", enSentence:"", jp:"スープ（西洋）", jpSentence:"" },
+  { en:"salad", enSentence:"", jp:"サラダ", jpSentence:"" },
+  { en:"sữa", enSentence:"", jp:"牛乳", jpSentence:"" },
+  { en:"sữa chua", enSentence:"", jp:"ヨーグルト", jpSentence:"" },
+  { en:"trà", enSentence:"", jp:"お茶", jpSentence:"" },
+  { en:"cà phê", enSentence:"", jp:"コーヒー", jpSentence:"" },
+  { en:"bia", enSentence:"", jp:"ビール", jpSentence:"" },
+  { en:"rượu", enSentence:"", jp:"酒", jpSentence:"" },
+  { en:"đá", enSentence:"", jp:"氷", jpSentence:"" },
+  { en:"bữa ăn", enSentence:"", jp:"食事", jpSentence:"" },
+  { en:"bữa sáng", enSentence:"", jp:"朝食", jpSentence:"" },
+  { en:"bữa trưa", enSentence:"", jp:"昼食", jpSentence:"" },
+  { en:"bữa tối", enSentence:"", jp:"夕食", jpSentence:"" },
+  { en:"món ăn", enSentence:"", jp:"料理", jpSentence:"" },
+  { en:"đồ", enSentence:"", jp:"物", jpSentence:"" },
+  { en:"đồ dùng", enSentence:"", jp:"用品", jpSentence:"" },
+  { en:"tiền", enSentence:"", jp:"お金", jpSentence:"" },
+  { en:"ví", enSentence:"", jp:"財布", jpSentence:"" },
+  { en:"túi", enSentence:"", jp:"袋", jpSentence:"" },
+  { en:"túi xách", enSentence:"", jp:"バッグ", jpSentence:"" },
+  { en:"túi nilon", enSentence:"", jp:"ビニール袋", jpSentence:"" },
+  { en:"chìa khóa", enSentence:"", jp:"鍵", jpSentence:"" },
+  { en:"điện thoại", enSentence:"", jp:"携帯電話", jpSentence:"" },
+  { en:"máy tính", enSentence:"", jp:"パソコン", jpSentence:"" },
+  { en:"màn hình", enSentence:"", jp:"画面", jpSentence:"" },
+  { en:"chuột", enSentence:"", jp:"マウス", jpSentence:"" },
+  { en:"bàn phím", enSentence:"", jp:"キーボード", jpSentence:"" },
+  { en:"pin", enSentence:"", jp:"電池", jpSentence:"" },
+  { en:"sạc", enSentence:"", jp:"充電器", jpSentence:"" },
+  { en:"dây", enSentence:"", jp:"コード", jpSentence:"" },
+  { en:"ổ cắm", enSentence:"", jp:"コンセント", jpSentence:"" },
+  { en:"quần", enSentence:"", jp:"ズボン", jpSentence:"" },
+  { en:"áo", enSentence:"", jp:"服", jpSentence:"" },
+  { en:"váy", enSentence:"", jp:"スカート", jpSentence:"" },
+  { en:"áo khoác", enSentence:"", jp:"上着", jpSentence:"" },
+  { en:"giày", enSentence:"", jp:"靴", jpSentence:"" },
+  { en:"dép", enSentence:"", jp:"サンダル", jpSentence:"" },
+  { en:"mũ", enSentence:"", jp:"帽子", jpSentence:"" },
+  { en:"kính", enSentence:"", jp:"眼鏡", jpSentence:"" },
+  { en:"đồng hồ", enSentence:"", jp:"時計", jpSentence:"" },
+  { en:"khăn", enSentence:"", jp:"タオル", jpSentence:"" },
+  { en:"xà phòng", enSentence:"", jp:"石けん", jpSentence:"" },
+  { en:"bàn chải", enSentence:"", jp:"歯ブラシ", jpSentence:"" },
+  { en:"kem đánh răng", enSentence:"", jp:"歯磨き粉", jpSentence:"" },
+  { en:"giấy", enSentence:"", jp:"紙", jpSentence:"" },
+  { en:"giấy vệ sinh", enSentence:"", jp:"トイレットペーパー", jpSentence:"" },
+  { en:"sách", enSentence:"", jp:"本", jpSentence:"" },
+  { en:"vở", enSentence:"", jp:"ノート", jpSentence:"" },
+  { en:"bút", enSentence:"", jp:"ペン", jpSentence:"" },
+  { en:"bút chì", enSentence:"", jp:"鉛筆", jpSentence:"" },
+  { en:"thước", enSentence:"", jp:"定規", jpSentence:"" },
+  { en:"kéo", enSentence:"", jp:"はさみ", jpSentence:"" },
+  { en:"dao", enSentence:"", jp:"包丁", jpSentence:"" },
+  { en:"thìa", enSentence:"", jp:"スプーン", jpSentence:"" },
+  { en:"đũa", enSentence:"", jp:"箸", jpSentence:"" },
+  { en:"bát", enSentence:"", jp:"茶碗", jpSentence:"" },
+  { en:"cốc", enSentence:"", jp:"コップ", jpSentence:"" },
+  { en:"chai", enSentence:"", jp:"ボトル", jpSentence:"" },
+  { en:"lọ", enSentence:"", jp:"瓶", jpSentence:"" },
+  { en:"hộp", enSentence:"", jp:"箱", jpSentence:"" },
+  { en:"thùng", enSentence:"", jp:"容器", jpSentence:"" },
+  { en:"rác", enSentence:"", jp:"ゴミ", jpSentence:"" },
+  { en:"túi rác", enSentence:"", jp:"ゴミ袋", jpSentence:"" },
+  { en:"quạt", enSentence:"", jp:"扇風機", jpSentence:"" },
+  { en:"xe", enSentence:"", jp:"車両", jpSentence:"" },
+  { en:"xe máy", enSentence:"", jp:"バイク", jpSentence:"" },
+  { en:"ô tô", enSentence:"", jp:"自動車", jpSentence:"" },
+  { en:"xe đạp", enSentence:"", jp:"自転車", jpSentence:"" },
+  { en:"xe buýt", enSentence:"", jp:"バス", jpSentence:"" },
+  { en:"tàu", enSentence:"", jp:"船／列車", jpSentence:"" },
+  { en:"tàu hỏa", enSentence:"", jp:"列車", jpSentence:"" },
+  { en:"tàu bay", enSentence:"", jp:"航空機", jpSentence:"" },
+  { en:"máy bay", enSentence:"", jp:"飛行機", jpSentence:"" },
+  { en:"thuyền", enSentence:"", jp:"船", jpSentence:"" },
+  { en:"vé", enSentence:"", jp:"チケット", jpSentence:"" },
+  { en:"trạm", enSentence:"", jp:"停留所／駅", jpSentence:"" },
+  { en:"bến", enSentence:"", jp:"ターミナル／埠頭", jpSentence:"" },
+  { en:"đường phố", enSentence:"", jp:"道路", jpSentence:"" },
+  { en:"giao thông", enSentence:"", jp:"交通", jpSentence:"" },
+  { en:"tai nạn", enSentence:"", jp:"事故", jpSentence:"" },
+  { en:"tốc độ", enSentence:"", jp:"速度", jpSentence:"" },
+  { en:"đèn giao thông", enSentence:"", jp:"信号機", jpSentence:"" },
+  { en:"biển báo", enSentence:"", jp:"標識", jpSentence:"" },
+  { en:"xăng", enSentence:"", jp:"ガソリン", jpSentence:"" },
+  { en:"dầu", enSentence:"", jp:"油", jpSentence:"" },
+  { en:"bánh xe", enSentence:"", jp:"車輪", jpSentence:"" },
+  { en:"động cơ", enSentence:"", jp:"エンジン", jpSentence:"" },
+  { en:"phanh", enSentence:"", jp:"ブレーキ", jpSentence:"" },
+  { en:"tay lái", enSentence:"", jp:"ハンドル", jpSentence:"" },
+  { en:"ghế ngồi", enSentence:"", jp:"座席", jpSentence:"" },
+  { en:"hành lý", enSentence:"", jp:"荷物", jpSentence:"" },
+  { en:"vali", enSentence:"", jp:"スーツケース", jpSentence:"" },
+  { en:"bản đồ", enSentence:"", jp:"地図", jpSentence:"" },
+  { en:"địa chỉ", enSentence:"", jp:"住所", jpSentence:"" },
+  { en:"điểm đến", enSentence:"", jp:"目的地", jpSentence:"" },
+  { en:"điểm đi", enSentence:"", jp:"出発地", jpSentence:"" },
+  { en:"chuyến đi", enSentence:"", jp:"旅行／移動", jpSentence:"" },
+  { en:"du lịch", enSentence:"", jp:"旅行", jpSentence:"" },
+  { en:"kỳ nghỉ", enSentence:"", jp:"休暇", jpSentence:"" },
+  { en:"khách", enSentence:"", jp:"客", jpSentence:"" },
+  { en:"vé xe", enSentence:"", jp:"乗車券", jpSentence:"" },
+  { en:"vé máy bay", enSentence:"", jp:"航空券", jpSentence:"" },
+  { en:"sân ga", enSentence:"", jp:"駅構内", jpSentence:"" },
+  { en:"ga tàu", enSentence:"", jp:"駅", jpSentence:"" },
+  { en:"sân bay", enSentence:"", jp:"空港", jpSentence:"" },
+  { en:"lối vào", enSentence:"", jp:"入口", jpSentence:"" },
+  { en:"lối ra", enSentence:"", jp:"出口", jpSentence:"" },
+  { en:"cầu thang", enSentence:"", jp:"階段", jpSentence:"" },
+  { en:"thang máy", enSentence:"", jp:"エレベーター", jpSentence:"" },
+  { en:"bậc", enSentence:"", jp:"段", jpSentence:"" },
+  { en:"cổng", enSentence:"", jp:"門", jpSentence:"" },
+  { en:"hàng", enSentence:"", jp:"列／商品", jpSentence:"" },
+  { en:"hàng đợi", enSentence:"", jp:"行列", jpSentence:"" },
+  { en:"chỗ ngồi", enSentence:"", jp:"席", jpSentence:"" },
+
+  { en:"trời", enSentence:"", jp:"空", jpSentence:"" },
+  { en:"đất", enSentence:"", jp:"地面／土", jpSentence:"" },
+  { en:"nước", enSentence:"", jp:"水", jpSentence:"" },
+  { en:"lửa", enSentence:"", jp:"火", jpSentence:"" },
+  { en:"gió", enSentence:"", jp:"風", jpSentence:"" },
+  { en:"mưa", enSentence:"", jp:"雨", jpSentence:"" },
+  { en:"nắng", enSentence:"", jp:"日差し", jpSentence:"" },
+  { en:"mây", enSentence:"", jp:"雲", jpSentence:"" },
+  { en:"tuyết", enSentence:"", jp:"雪", jpSentence:"" },
+  { en:"bão", enSentence:"", jp:"嵐", jpSentence:"" },
+  { en:"sông", enSentence:"", jp:"川", jpSentence:"" },
+  { en:"hồ", enSentence:"", jp:"湖", jpSentence:"" },
+  { en:"biển", enSentence:"", jp:"海", jpSentence:"" },
+  { en:"núi", enSentence:"", jp:"山", jpSentence:"" },
+  { en:"rừng", enSentence:"", jp:"森", jpSentence:"" },
+  { en:"cây", enSentence:"", jp:"木", jpSentence:"" },
+  { en:"hoa", enSentence:"", jp:"花", jpSentence:"" },
+  { en:"lá", enSentence:"", jp:"葉", jpSentence:"" },
+  { en:"cỏ", enSentence:"", jp:"草", jpSentence:"" },
+  { en:"đất đai", enSentence:"", jp:"土地", jpSentence:"" },
+  { en:"không khí", enSentence:"", jp:"空気", jpSentence:"" },
+  { en:"môi trường", enSentence:"", jp:"環境", jpSentence:"" },
+  { en:"thiên nhiên", enSentence:"", jp:"自然", jpSentence:"" },
+  { en:"động vật", enSentence:"", jp:"動物", jpSentence:"" },
+  { en:"chó", enSentence:"", jp:"犬", jpSentence:"" },
+  { en:"mèo", enSentence:"", jp:"猫", jpSentence:"" },
+  { en:"chim", enSentence:"", jp:"鳥", jpSentence:"" },
+  { en:"cá", enSentence:"", jp:"魚", jpSentence:"" },
+  { en:"bò", enSentence:"", jp:"牛", jpSentence:"" },
+  { en:"lợn", enSentence:"", jp:"豚", jpSentence:"" },
+  { en:"gà", enSentence:"", jp:"鶏", jpSentence:"" },
+  { en:"vịt", enSentence:"", jp:"アヒル", jpSentence:"" },
+  { en:"ngựa", enSentence:"", jp:"馬", jpSentence:"" },
+  { en:"côn trùng", enSentence:"", jp:"昆虫", jpSentence:"" },
+  { en:"kiến", enSentence:"", jp:"アリ", jpSentence:"" },
+  { en:"ruồi", enSentence:"", jp:"ハエ", jpSentence:"" },
+  { en:"muỗi", enSentence:"", jp:"蚊", jpSentence:"" },
+  { en:"ong", enSentence:"", jp:"ハチ", jpSentence:"" },
+  { en:"sâu", enSentence:"", jp:"虫", jpSentence:"" },
+  { en:"bướm", enSentence:"", jp:"蝶", jpSentence:"" },
+
+  { en:"thời tiết", enSentence:"", jp:"天気", jpSentence:"" },
+  { en:"khí hậu", enSentence:"", jp:"気候", jpSentence:"" },
+  { en:"nhiệt độ", enSentence:"", jp:"気温", jpSentence:"" },
+  { en:"độ ẩm", enSentence:"", jp:"湿度", jpSentence:"" },
+  { en:"ánh sáng", enSentence:"", jp:"光", jpSentence:"" },
+  { en:"bóng tối", enSentence:"", jp:"暗闇", jpSentence:"" },
+  { en:"màu", enSentence:"", jp:"色", jpSentence:"" },
+  { en:"màu đỏ", enSentence:"", jp:"赤色", jpSentence:"" },
+  { en:"màu xanh", enSentence:"", jp:"青／緑", jpSentence:"" },
+  { en:"màu vàng", enSentence:"", jp:"黄色", jpSentence:"" },
+  { en:"việc", enSentence:"", jp:"こと／用事", jpSentence:"" },
+  { en:"công việc", enSentence:"", jp:"仕事", jpSentence:"" },
+  { en:"học tập", enSentence:"", jp:"学習", jpSentence:"" },
+  { en:"bài học", enSentence:"", jp:"授業／教訓", jpSentence:"" },
+  { en:"bài tập", enSentence:"", jp:"宿題／練習", jpSentence:"" },
+  { en:"câu hỏi", enSentence:"", jp:"質問", jpSentence:"" },
+  { en:"câu trả lời", enSentence:"", jp:"答え", jpSentence:"" },
+  { en:"ý", enSentence:"", jp:"考え／意", jpSentence:"" },
+  { en:"ý kiến", enSentence:"", jp:"意見", jpSentence:"" },
+  { en:"vấn đề", enSentence:"", jp:"問題", jpSentence:"" },
+  { en:"cách", enSentence:"", jp:"方法", jpSentence:"" },
+  { en:"lý do", enSentence:"", jp:"理由", jpSentence:"" },
+  { en:"kết quả", enSentence:"", jp:"結果", jpSentence:"" },
+  { en:"kế hoạch", enSentence:"", jp:"計画", jpSentence:"" },
+  { en:"mục tiêu", enSentence:"", jp:"目標", jpSentence:"" },
+  { en:"ước mơ", enSentence:"", jp:"夢", jpSentence:"" },
+  { en:"hy vọng", enSentence:"", jp:"希望", jpSentence:"" },
+  { en:"niềm vui", enSentence:"", jp:"喜び", jpSentence:"" },
+  { en:"nỗi buồn", enSentence:"", jp:"悲しみ", jpSentence:"" },
+  { en:"cảm xúc", enSentence:"", jp:"感情", jpSentence:"" },
+  { en:"tình cảm", enSentence:"", jp:"感情／情", jpSentence:"" },
+  { en:"tình yêu", enSentence:"", jp:"愛", jpSentence:"" },
+  { en:"hạnh phúc", enSentence:"", jp:"幸福", jpSentence:"" },
+  { en:"lo lắng", enSentence:"", jp:"不安", jpSentence:"" },
+  { en:"sợ hãi", enSentence:"", jp:"恐怖", jpSentence:"" },
+  { en:"giận", enSentence:"", jp:"怒り", jpSentence:"" },
+  { en:"bình yên", enSentence:"", jp:"平和", jpSentence:"" },
+  { en:"an toàn", enSentence:"", jp:"安全", jpSentence:"" },
+  { en:"nguy hiểm", enSentence:"", jp:"危険", jpSentence:"" },
+  { en:"cơ hội", enSentence:"", jp:"機会", jpSentence:"" },
+  { en:"kinh nghiệm", enSentence:"", jp:"経験", jpSentence:"" },
+  { en:"thói quen", enSentence:"", jp:"習慣", jpSentence:"" },
+  { en:"quy tắc", enSentence:"", jp:"規則", jpSentence:"" },
+  { en:"luật", enSentence:"", jp:"法律", jpSentence:"" },
+  { en:"lỗi", enSentence:"", jp:"ミス／過ち", jpSentence:"" },
+  { en:"sự thật", enSentence:"", jp:"真実", jpSentence:"" },
+  { en:"lời nói", enSentence:"", jp:"言葉", jpSentence:"" },
+  { en:"câu chuyện", enSentence:"", jp:"物語", jpSentence:"" },
+  { en:"tin", enSentence:"", jp:"ニュース／信頼", jpSentence:"" },
+  { en:"tin tức", enSentence:"", jp:"ニュース", jpSentence:"" },
+  { en:"thông tin", enSentence:"", jp:"情報", jpSentence:"" },
+  { en:"bí mật", enSentence:"", jp:"秘密", jpSentence:"" },
+  { en:"lời hứa", enSentence:"", jp:"約束", jpSentence:"" },
+  { en:"lời khuyên", enSentence:"", jp:"助言", jpSentence:"" },
+  { en:"quyết định", enSentence:"", jp:"決定", jpSentence:"" },
+  { en:"lựa chọn", enSentence:"", jp:"選択", jpSentence:"" },
+  { en:"sự khác biệt", enSentence:"", jp:"違い", jpSentence:"" },
+  { en:"sự giống nhau", enSentence:"", jp:"共通点", jpSentence:"" },
+  { en:"thay đổi", enSentence:"", jp:"変化", jpSentence:"" },
+  { en:"phát triển", enSentence:"", jp:"発展", jpSentence:"" },
+  { en:"trường học", enSentence:"", jp:"学校", jpSentence:"" },
+  { en:"lớp", enSentence:"", jp:"クラス", jpSentence:"" },
+  { en:"bàn học", enSentence:"", jp:"学習机", jpSentence:"" },
+  { en:"bài kiểm tra", enSentence:"", jp:"テスト", jpSentence:"" },
+  { en:"kỳ thi", enSentence:"", jp:"試験", jpSentence:"" },
+  { en:"điểm", enSentence:"", jp:"点／ポイント", jpSentence:"" },
+  { en:"điểm số", enSentence:"", jp:"点数", jpSentence:"" },
+  { en:"giáo dục", enSentence:"", jp:"教育", jpSentence:"" },
+  { en:"kiến thức", enSentence:"", jp:"知識", jpSentence:"" },
+  { en:"kỹ năng", enSentence:"", jp:"スキル", jpSentence:"" },
+  { en:"nghề", enSentence:"", jp:"職業", jpSentence:"" },
+  { en:"nghề nghiệp", enSentence:"", jp:"職業", jpSentence:"" },
+  { en:"việc làm", enSentence:"", jp:"仕事（雇用）", jpSentence:"" },
+  { en:"lương", enSentence:"", jp:"給料", jpSentence:"" },
+  { en:"tiền lương", enSentence:"", jp:"賃金", jpSentence:"" },
+  { en:"giờ làm", enSentence:"", jp:"勤務時間", jpSentence:"" },
+  { en:"nghỉ phép", enSentence:"", jp:"有給休暇", jpSentence:"" },
+  { en:"họp", enSentence:"", jp:"会議", jpSentence:"" },
+  { en:"dự án", enSentence:"", jp:"プロジェクト", jpSentence:"" },
+  { en:"nhiệm vụ", enSentence:"", jp:"任務", jpSentence:"" },
+  { en:"báo cáo", enSentence:"", jp:"報告書", jpSentence:"" },
+  { en:"tài liệu", enSentence:"", jp:"資料", jpSentence:"" },
+  { en:"hợp đồng", enSentence:"", jp:"契約", jpSentence:"" },
+  { en:"công ty", enSentence:"", jp:"会社", jpSentence:"" },
+  { en:"sếp", enSentence:"", jp:"上司", jpSentence:"" },
+  { en:"đồng nghiệp", enSentence:"", jp:"同僚", jpSentence:"" },
+  { en:"khách hàng", enSentence:"", jp:"顧客", jpSentence:"" },
+  { en:"dịch vụ", enSentence:"", jp:"サービス", jpSentence:"" },
+  { en:"sản phẩm", enSentence:"", jp:"製品", jpSentence:"" },
+  { en:"chất lượng", enSentence:"", jp:"品質", jpSentence:"" },
+  { en:"giá", enSentence:"", jp:"価格", jpSentence:"" },
+  { en:"chi phí", enSentence:"", jp:"費用", jpSentence:"" },
+  { en:"lợi nhuận", enSentence:"", jp:"利益", jpSentence:"" },
+  { en:"kinh doanh", enSentence:"", jp:"ビジネス", jpSentence:"" },
+  { en:"thị trường", enSentence:"", jp:"市場", jpSentence:"" },
+  { en:"quảng cáo", enSentence:"", jp:"広告", jpSentence:"" },
+  { en:"thương hiệu", enSentence:"", jp:"ブランド", jpSentence:"" },
+  { en:"cửa hiệu", enSentence:"", jp:"店", jpSentence:"" },
+  { en:"đặt hàng", enSentence:"", jp:"注文", jpSentence:"" },
+  { en:"giao hàng", enSentence:"", jp:"配達", jpSentence:"" },
+  { en:"thanh toán", enSentence:"", jp:"支払い", jpSentence:"" },
+  { en:"hóa đơn", enSentence:"", jp:"請求書", jpSentence:"" },
+  { en:"thuế", enSentence:"", jp:"税金", jpSentence:"" },
+  { en:"ngân sách", enSentence:"", jp:"予算", jpSentence:"" },
+  { en:"tài chính", enSentence:"", jp:"財政", jpSentence:"" },
+  { en:"đầu tư", enSentence:"", jp:"投資", jpSentence:"" },
+  { en:"thu nhập", enSentence:"", jp:"収入", jpSentence:"" },
+  { en:"chi tiêu", enSentence:"", jp:"支出", jpSentence:"" },
+  { en:"tiết kiệm", enSentence:"", jp:"貯蓄", jpSentence:"" },
+  { en:"nợ", enSentence:"", jp:"借金", jpSentence:"" },
+  { en:"ngôn ngữ", enSentence:"", jp:"言語", jpSentence:"" },
+  { en:"tiếng Việt", enSentence:"", jp:"ベトナム語", jpSentence:"" },
+  { en:"từ", enSentence:"", jp:"単語", jpSentence:"" },
+  { en:"câu", enSentence:"", jp:"文", jpSentence:"" },
+  { en:"chữ", enSentence:"", jp:"文字", jpSentence:"" },
+  { en:"âm", enSentence:"", jp:"音", jpSentence:"" },
+  { en:"giọng", enSentence:"", jp:"声／アクセント", jpSentence:"" },
+  { en:"văn hóa", enSentence:"", jp:"文化", jpSentence:"" },
+  { en:"truyền thống", enSentence:"", jp:"伝統", jpSentence:"" },
+  { en:"lịch sử", enSentence:"", jp:"歴史", jpSentence:"" },
+  { en:"quốc gia", enSentence:"", jp:"国家", jpSentence:"" },
+  { en:"dân tộc", enSentence:"", jp:"民族", jpSentence:"" },
+  { en:"chính phủ", enSentence:"", jp:"政府", jpSentence:"" },
+  { en:"luật pháp", enSentence:"", jp:"法律", jpSentence:"" },
+  { en:"chính trị", enSentence:"", jp:"政治", jpSentence:"" },
+  { en:"kinh tế", enSentence:"", jp:"経済", jpSentence:"" },
+  { en:"xã hội", enSentence:"", jp:"社会", jpSentence:"" },
+  { en:"tôn giáo", enSentence:"", jp:"宗教", jpSentence:"" },
+  { en:"tín ngưỡng", enSentence:"", jp:"信仰", jpSentence:"" },
+  { en:"lễ", enSentence:"", jp:"儀式", jpSentence:"" },
+  { en:"phong tục", enSentence:"", jp:"風習", jpSentence:"" },
+  { en:"tập quán", enSentence:"", jp:"慣習", jpSentence:"" },
+  { en:"âm nhạc", enSentence:"", jp:"音楽", jpSentence:"" },
+  { en:"bài hát", enSentence:"", jp:"歌", jpSentence:"" },
+  { en:"phim", enSentence:"", jp:"映画", jpSentence:"" },
+  { en:"ảnh", enSentence:"", jp:"写真", jpSentence:"" },
+  { en:"tranh", enSentence:"", jp:"絵", jpSentence:"" },
+  { en:"sách báo", enSentence:"", jp:"書籍・新聞", jpSentence:"" },
+  { en:"báo", enSentence:"", jp:"新聞", jpSentence:"" },
+  { en:"tạp chí", enSentence:"", jp:"雑誌", jpSentence:"" },
+  { en:"truyền hình", enSentence:"", jp:"テレビ", jpSentence:"" },
+  { en:"radio", enSentence:"", jp:"ラジオ", jpSentence:"" },
+  { en:"internet", enSentence:"", jp:"インターネット", jpSentence:"" },
+  { en:"mạng", enSentence:"", jp:"ネットワーク", jpSentence:"" },
+  { en:"trang web", enSentence:"", jp:"ウェブサイト", jpSentence:"" },
+  { en:"ứng dụng", enSentence:"", jp:"アプリ", jpSentence:"" },
+  { en:"tài khoản", enSentence:"", jp:"アカウント", jpSentence:"" },
+  { en:"mật khẩu", enSentence:"", jp:"パスワード", jpSentence:"" },
+  { en:"dữ liệu", enSentence:"", jp:"データ", jpSentence:"" },
+  { en:"thông báo", enSentence:"", jp:"通知", jpSentence:"" },
+  { en:"tin nhắn", enSentence:"", jp:"メッセージ", jpSentence:"" },
+  { en:"cuộc gọi", enSentence:"", jp:"通話", jpSentence:"" },
+  { en:"cuộc họp", enSentence:"", jp:"会議", jpSentence:"" },
+  { en:"cuộc sống", enSentence:"", jp:"生活／人生", jpSentence:"" },
+  { en:"sinh hoạt", enSentence:"", jp:"生活活動", jpSentence:"" },
+  { en:"hoạt động", enSentence:"", jp:"活動", jpSentence:"" },
+  { en:"sự kiện", enSentence:"", jp:"イベント", jpSentence:"" },
+  { en:"lễ hội", enSentence:"", jp:"祭り", jpSentence:"" },
+  { en:"cuộc chơi", enSentence:"", jp:"遊び", jpSentence:"" },
+  { en:"trò chơi", enSentence:"", jp:"ゲーム", jpSentence:"" },
+  { en:"thể thao", enSentence:"", jp:"スポーツ", jpSentence:"" },
+  { en:"bóng đá", enSentence:"", jp:"サッカー", jpSentence:"" },
+  { en:"bóng rổ", enSentence:"", jp:"バスケットボール", jpSentence:"" },
+  { en:"bóng chuyền", enSentence:"", jp:"バレーボール", jpSentence:"" },
+  { en:"chạy bộ", enSentence:"", jp:"ランニング", jpSentence:"" },
+  { en:"bơi", enSentence:"", jp:"水泳", jpSentence:"" },
+  { en:"tập", enSentence:"", jp:"運動／練習", jpSentence:"" },
+  { en:"sức khỏe", enSentence:"", jp:"健康", jpSentence:"" },
+  { en:"thể lực", enSentence:"", jp:"体力", jpSentence:"" },
+  { en:"nghỉ ngơi", enSentence:"", jp:"休憩", jpSentence:"" },
+  { en:"du lịch", enSentence:"", jp:"旅行", jpSentence:"" },
+  { en:"chuyến đi", enSentence:"", jp:"旅行／移動", jpSentence:"" },
+  { en:"kinh nghiệm", enSentence:"", jp:"経験", jpSentence:"" },
+  { en:"kỷ niệm", enSentence:"", jp:"思い出", jpSentence:"" },
+  { en:"ký ức", enSentence:"", jp:"記憶", jpSentence:"" },
+  { en:"tương lai", enSentence:"", jp:"未来", jpSentence:"" },
+  { en:"ước mơ", enSentence:"", jp:"夢", jpSentence:"" },
+  { en:"mục đích", enSentence:"", jp:"目的", jpSentence:"" },
+  { en:"ý nghĩa", enSentence:"", jp:"意味", jpSentence:"" },
+  { en:"giá trị", enSentence:"", jp:"価値", jpSentence:"" },
+  { en:"sự thật", enSentence:"", jp:"真実", jpSentence:"" },
+  { en:"niềm tin", enSentence:"", jp:"信念", jpSentence:"" },
+  { en:"may mắn", enSentence:"", jp:"幸運", jpSentence:"" },
+  { en:"thành công", enSentence:"", jp:"成功", jpSentence:"" },
+  { en:"thất bại", enSentence:"", jp:"失敗", jpSentence:"" },
+  { en:"kết thúc", enSentence:"", jp:"終了", jpSentence:"" },
+  { en:"bắt đầu", enSentence:"", jp:"開始", jpSentence:"" },
+  { en:"quá trình", enSentence:"", jp:"過程", jpSentence:"" },
+  { en:"kết quả", enSentence:"", jp:"結果", jpSentence:"" },
+  { en:"tiến bộ", enSentence:"", jp:"進歩", jpSentence:"" },
+  { en:"chậm trễ", enSentence:"", jp:"遅延", jpSentence:"" },
+  { en:"tốc độ", enSentence:"", jp:"速度", jpSentence:"" },
+  { en:"mức độ", enSentence:"", jp:"程度", jpSentence:"" },
+  { en:"phần", enSentence:"", jp:"部分", jpSentence:"" },
+  { en:"toàn bộ", enSentence:"", jp:"全体", jpSentence:"" },
+  { en:"nửa", enSentence:"", jp:"半分", jpSentence:"" },
+  { en:"nhóm", enSentence:"", jp:"グループ", jpSentence:"" },
+  { en:"cặp", enSentence:"", jp:"ペア", jpSentence:"" },
+  { en:"loại", enSentence:"", jp:"種類", jpSentence:"" },
+  { en:"kiểu", enSentence:"", jp:"タイプ", jpSentence:"" },
+  { en:"hình", enSentence:"", jp:"形", jpSentence:"" },
+  { en:"dạng", enSentence:"", jp:"形態", jpSentence:"" },
+  { en:"cách", enSentence:"", jp:"方法", jpSentence:"" },
+  { en:"điều", enSentence:"", jp:"事柄", jpSentence:"" },
+  { en:"việc", enSentence:"", jp:"こと／用事", jpSentence:"" },
+  { en:"thứ", enSentence:"", jp:"物／もの", jpSentence:"" },
+  { en:"cái", enSentence:"", jp:"物（助数的）", jpSentence:"" },
+  { en:"con", enSentence:"", jp:"もの／子（助数）", jpSentence:"" },
+  { en:"nơi chốn", enSentence:"", jp:"場所", jpSentence:"" },
+  { en:"thế giới", enSentence:"", jp:"世界", jpSentence:"" }
+],
+  adjective: [
+  { en:"tốt", enSentence:"", jp:"良い", jpSentence:"" },
+  { en:"xấu", enSentence:"", jp:"悪い", jpSentence:"" },
+  { en:"đẹp", enSentence:"", jp:"美しい", jpSentence:"" },
+  { en:"lớn", enSentence:"", jp:"大きい", jpSentence:"" },
+  { en:"nhỏ", enSentence:"", jp:"小さい", jpSentence:"" },
+  { en:"cao", enSentence:"", jp:"高い", jpSentence:"" },
+  { en:"thấp", enSentence:"", jp:"低い", jpSentence:"" },
+  { en:"dài", enSentence:"", jp:"長い", jpSentence:"" },
+  { en:"ngắn", enSentence:"", jp:"短い", jpSentence:"" },
+  { en:"rộng", enSentence:"", jp:"広い", jpSentence:"" },
+  { en:"hẹp", enSentence:"", jp:"狭い", jpSentence:"" },
+  { en:"mới", enSentence:"", jp:"新しい", jpSentence:"" },
+  { en:"cũ", enSentence:"", jp:"古い", jpSentence:"" },
+  { en:"trẻ", enSentence:"", jp:"若い", jpSentence:"" },
+  { en:"già", enSentence:"", jp:"年老いた", jpSentence:"" },
+  { en:"nhanh", enSentence:"", jp:"速い", jpSentence:"" },
+  { en:"chậm", enSentence:"", jp:"遅い", jpSentence:"" },
+  { en:"dễ", enSentence:"", jp:"簡単な", jpSentence:"" },
+  { en:"khó", enSentence:"", jp:"難しい", jpSentence:"" },
+  { en:"gần", enSentence:"", jp:"近い", jpSentence:"" },
+  { en:"xa", enSentence:"", jp:"遠い", jpSentence:"" },
+  { en:"nóng", enSentence:"", jp:"暑い／熱い", jpSentence:"" },
+  { en:"lạnh", enSentence:"", jp:"寒い／冷たい", jpSentence:"" },
+  { en:"mát", enSentence:"", jp:"涼しい", jpSentence:"" },
+  { en:"ấm", enSentence:"", jp:"暖かい", jpSentence:"" },
+  { en:"đầy", enSentence:"", jp:"いっぱいの", jpSentence:"" },
+  { en:"trống", enSentence:"", jp:"空の", jpSentence:"" },
+  { en:"sạch", enSentence:"", jp:"きれいな", jpSentence:"" },
+  { en:"bẩn", enSentence:"", jp:"汚い", jpSentence:"" },
+  { en:"rẻ", enSentence:"", jp:"安い", jpSentence:"" },
+  { en:"đắt", enSentence:"", jp:"高い（値段）", jpSentence:"" },
+  { en:"nhiều", enSentence:"", jp:"多い", jpSentence:"" },
+  { en:"ít", enSentence:"", jp:"少ない", jpSentence:"" },
+  { en:"đủ", enSentence:"", jp:"十分な", jpSentence:"" },
+  { en:"thiếu", enSentence:"", jp:"足りない", jpSentence:"" },
+  { en:"mạnh", enSentence:"", jp:"強い", jpSentence:"" },
+  { en:"yếu", enSentence:"", jp:"弱い", jpSentence:"" },
+  { en:"khỏe", enSentence:"", jp:"元気な", jpSentence:"" },
+  { en:"mệt", enSentence:"", jp:"疲れた", jpSentence:"" },
+  { en:"vui", enSentence:"", jp:"楽しい", jpSentence:"" },
+  { en:"buồn", enSentence:"", jp:"悲しい", jpSentence:"" },
+  { en:"hạnh phúc", enSentence:"", jp:"幸せな", jpSentence:"" },
+  { en:"tức giận", enSentence:"", jp:"怒った", jpSentence:"" },
+  { en:"lo lắng", enSentence:"", jp:"心配な", jpSentence:"" },
+  { en:"bình tĩnh", enSentence:"", jp:"落ち着いた", jpSentence:"" },
+  { en:"dễ thương", enSentence:"", jp:"かわいい", jpSentence:"" },
+  { en:"thân thiện", enSentence:"", jp:"親切な", jpSentence:"" },
+  { en:"lịch sự", enSentence:"", jp:"礼儀正しい", jpSentence:"" },
+  { en:"thô lỗ", enSentence:"", jp:"失礼な", jpSentence:"" },
+  { en:"thông minh", enSentence:"", jp:"賢い", jpSentence:"" },
+  { en:"ngu", enSentence:"", jp:"愚かな", jpSentence:"" },
+  { en:"chăm chỉ", enSentence:"", jp:"勤勉な", jpSentence:"" },
+  { en:"lười", enSentence:"", jp:"怠けた", jpSentence:"" },
+  { en:"tốt bụng", enSentence:"", jp:"心の優しい", jpSentence:"" },
+  { en:"xấu tính", enSentence:"", jp:"性格が悪い", jpSentence:"" },
+  { en:"an toàn", enSentence:"", jp:"安全な", jpSentence:"" },
+  { en:"nguy hiểm", enSentence:"", jp:"危険な", jpSentence:"" },
+  { en:"ồn", enSentence:"", jp:"うるさい", jpSentence:"" },
+  { en:"yên tĩnh", enSentence:"", jp:"静かな", jpSentence:"" },
+  { en:"sáng", enSentence:"", jp:"明るい", jpSentence:"" },
+  { en:"tối", enSentence:"", jp:"暗い", jpSentence:"" },
+  { en:"nặng", enSentence:"", jp:"重い", jpSentence:"" },
+  { en:"nhẹ", enSentence:"", jp:"軽い", jpSentence:"" },
+  { en:"cứng", enSentence:"", jp:"硬い", jpSentence:"" },
+  { en:"mềm", enSentence:"", jp:"柔らかい", jpSentence:"" },
+  { en:"tròn", enSentence:"", jp:"丸い", jpSentence:"" },
+  { en:"vuông", enSentence:"", jp:"四角い", jpSentence:"" },
+  { en:"thẳng", enSentence:"", jp:"まっすぐな", jpSentence:"" },
+  { en:"cong", enSentence:"", jp:"曲がった", jpSentence:"" },
+  { en:"đúng", enSentence:"", jp:"正しい", jpSentence:"" },
+  { en:"sai", enSentence:"", jp:"間違った", jpSentence:"" },
+  { en:"rõ", enSentence:"", jp:"はっきりした", jpSentence:"" },
+  { en:"mờ", enSentence:"", jp:"ぼやけた", jpSentence:"" },
+  { en:"đơn giản", enSentence:"", jp:"単純な", jpSentence:"" },
+  { en:"phức tạp", enSentence:"", jp:"複雑な", jpSentence:"" },
+  { en:"quen", enSentence:"", jp:"慣れた", jpSentence:"" },
+  { en:"lạ", enSentence:"", jp:"見慣れない", jpSentence:"" },
+  { en:"phổ biến", enSentence:"", jp:"一般的な", jpSentence:"" },
+  { en:"hiếm", enSentence:"", jp:"珍しい", jpSentence:"" },
+  { en:"quan trọng", enSentence:"", jp:"重要な", jpSentence:"" },
+  { en:"cần thiết", enSentence:"", jp:"必要な", jpSentence:"" },
+  { en:"tiện lợi", enSentence:"", jp:"便利な", jpSentence:"" },
+  { en:"bất tiện", enSentence:"", jp:"不便な", jpSentence:"" },
+  { en:"nhanh chóng", enSentence:"", jp:"迅速な", jpSentence:"" },
+  { en:"chậm chạp", enSentence:"", jp:"のろい", jpSentence:"" },
+  { en:"nổi tiếng", enSentence:"", jp:"有名な", jpSentence:"" },
+  { en:"bình thường", enSentence:"", jp:"普通の", jpSentence:"" },
+  { en:"đặc biệt", enSentence:"", jp:"特別な", jpSentence:"" },
+  { en:"miễn phí", enSentence:"", jp:"無料の", jpSentence:"" },
+  { en:"riêng", enSentence:"", jp:"個人的な", jpSentence:"" },
+  { en:"chung", enSentence:"", jp:"共通の", jpSentence:"" },
+  { en:"chính", enSentence:"", jp:"主要な", jpSentence:"" },
+  { en:"phụ", enSentence:"", jp:"副次的な", jpSentence:"" },
+  { en:"đầu tiên", enSentence:"", jp:"最初の", jpSentence:"" },
+  { en:"cuối cùng", enSentence:"", jp:"最後の", jpSentence:"" },
+  { en:"sớm", enSentence:"", jp:"早い", jpSentence:"" },
+  { en:"muộn", enSentence:"", jp:"遅い", jpSentence:"" },
+  { en:"hiện đại", enSentence:"", jp:"現代的な", jpSentence:"" },
+  { en:"truyền thống", enSentence:"", jp:"伝統的な", jpSentence:"" },
+  { en:"cổ", enSentence:"", jp:"古代の／古い", jpSentence:"" },
+  { en:"đơn", enSentence:"", jp:"単独の／一つの", jpSentence:"" },
+  { en:"đôi", enSentence:"", jp:"二つの／ペアの", jpSentence:"" },
+  { en:"mở", enSentence:"", jp:"開いている", jpSentence:"" },
+  { en:"đóng", enSentence:"", jp:"閉まっている", jpSentence:"" },
+  { en:"ướt", enSentence:"", jp:"濡れた", jpSentence:"" },
+  { en:"khô", enSentence:"", jp:"乾いた", jpSentence:"" },
+  { en:"mặn", enSentence:"", jp:"しょっぱい", jpSentence:"" },
+  { en:"ngọt", enSentence:"", jp:"甘い", jpSentence:"" },
+  { en:"chua", enSentence:"", jp:"酸っぱい", jpSentence:"" },
+  { en:"cay", enSentence:"", jp:"辛い", jpSentence:"" },
+  { en:"đắng", enSentence:"", jp:"苦い", jpSentence:"" },
+  { en:"ngon", enSentence:"", jp:"おいしい", jpSentence:"" },
+  { en:"dở", enSentence:"", jp:"まずい", jpSentence:"" },
+  { en:"thơm", enSentence:"", jp:"良い香りの", jpSentence:"" },
+  { en:"hôi", enSentence:"", jp:"臭い", jpSentence:"" },
+  { en:"đẹp trai", enSentence:"", jp:"ハンサムな", jpSentence:"" },
+  { en:"xinh", enSentence:"", jp:"かわいい", jpSentence:"" },
+  { en:"gầy", enSentence:"", jp:"痩せた", jpSentence:"" },
+  { en:"béo", enSentence:"", jp:"太った", jpSentence:"" },
+  { en:"cao to", enSentence:"", jp:"背が高く体格が良い", jpSentence:"" },
+  { en:"thấp bé", enSentence:"", jp:"背が低く小柄な", jpSentence:"" },
+  { en:"trễ", enSentence:"", jp:"遅れた", jpSentence:"" },
+  { en:"đúng giờ", enSentence:"", jp:"時間通りの", jpSentence:"" },
+  { en:"rảnh", enSentence:"", jp:"暇な", jpSentence:"" },
+  { en:"bận", enSentence:"", jp:"忙しい", jpSentence:"" },
+  { en:"đầy đủ", enSentence:"", jp:"十分な", jpSentence:"" },
+  { en:"thiếu thốn", enSentence:"", jp:"不足した", jpSentence:"" },
+  { en:"an tâm", enSentence:"", jp:"安心した", jpSentence:"" },
+  { en:"lo sợ", enSentence:"", jp:"不安な／恐れている", jpSentence:"" },
+  { en:"thoải mái", enSentence:"", jp:"快適な", jpSentence:"" },
+  { en:"căng thẳng", enSentence:"", jp:"緊張した", jpSentence:"" },
+  { en:"nghiêm túc", enSentence:"", jp:"真面目な", jpSentence:"" },
+  { en:"vui vẻ", enSentence:"", jp:"陽気な", jpSentence:"" },
+  { en:"buồn bã", enSentence:"", jp:"悲しげな", jpSentence:"" },
+  { en:"thân", enSentence:"", jp:"親しい", jpSentence:"" },
+  { en:"xa lạ", enSentence:"", jp:"よそよそしい／見知らぬ", jpSentence:"" },
+  { en:"quen thuộc", enSentence:"", jp:"馴染みのある", jpSentence:"" },
+  { en:"sạch sẽ", enSentence:"", jp:"清潔な", jpSentence:"" },
+  { en:"bẩn thỉu", enSentence:"", jp:"ひどく汚い", jpSentence:"" },
+  { en:"gọn", enSentence:"", jp:"整った", jpSentence:"" },
+  { en:"lộn xộn", enSentence:"", jp:"散らかった", jpSentence:"" },
+  { en:"chắc", enSentence:"", jp:"しっかりした", jpSentence:"" },
+  { en:"yếu ớt", enSentence:"", jp:"弱々しい", jpSentence:"" },
+  { en:"mạnh mẽ", enSentence:"", jp:"力強い", jpSentence:"" },
+  { en:"tươi", enSentence:"", jp:"新鮮な", jpSentence:"" },
+  { en:"cũ kỹ", enSentence:"", jp:"古びた", jpSentence:"" },
+  { en:"mới mẻ", enSentence:"", jp:"新鮮な／目新しい", jpSentence:"" },
+  { en:"đơn độc", enSentence:"", jp:"孤独な", jpSentence:"" },
+  { en:"đông", enSentence:"", jp:"多い／混雑した", jpSentence:"" },
+  { en:"vắng", enSentence:"", jp:"少ない／空いている", jpSentence:"" }
+],
+  adverb: [
+  { en:"rất", enSentence:"", jp:"とても", jpSentence:"" },
+  { en:"quá", enSentence:"", jp:"とても／〜すぎる", jpSentence:"" },
+  { en:"lắm", enSentence:"", jp:"とても", jpSentence:"" },
+  { en:"khá", enSentence:"", jp:"かなり", jpSentence:"" },
+  { en:"hơi", enSentence:"", jp:"少し", jpSentence:"" },
+  { en:"rất là", enSentence:"", jp:"とても", jpSentence:"" },
+  { en:"cực kỳ", enSentence:"", jp:"非常に", jpSentence:"" },
+  { en:"vô cùng", enSentence:"", jp:"極めて", jpSentence:"" },
+  { en:"đặc biệt", enSentence:"", jp:"特に", jpSentence:"" },
+  { en:"bình thường", enSentence:"", jp:"普通に", jpSentence:"" },
+  { en:"luôn", enSentence:"", jp:"いつも", jpSentence:"" },
+  { en:"thường", enSentence:"", jp:"よく／通常", jpSentence:"" },
+  { en:"thường xuyên", enSentence:"", jp:"頻繁に", jpSentence:"" },
+  { en:"hay", enSentence:"", jp:"よく", jpSentence:"" },
+  { en:"đôi khi", enSentence:"", jp:"時々", jpSentence:"" },
+  { en:"hiếm khi", enSentence:"", jp:"めったに〜ない", jpSentence:"" },
+  { en:"ít khi", enSentence:"", jp:"ほとんど〜ない", jpSentence:"" },
+  { en:"chưa bao giờ", enSentence:"", jp:"一度も〜ない", jpSentence:"" },
+  { en:"đã từng", enSentence:"", jp:"かつて", jpSentence:"" },
+  { en:"vẫn", enSentence:"", jp:"まだ", jpSentence:"" },
+  { en:"đang", enSentence:"", jp:"〜している（進行）", jpSentence:"" },
+  { en:"đã", enSentence:"", jp:"すでに", jpSentence:"" },
+  { en:"sẽ", enSentence:"", jp:"〜するだろう", jpSentence:"" },
+  { en:"mới", enSentence:"", jp:"たった今／ようやく", jpSentence:"" },
+  { en:"vừa", enSentence:"", jp:"ちょうど", jpSentence:"" },
+  { en:"vừa mới", enSentence:"", jp:"たった今", jpSentence:"" },
+  { en:"sắp", enSentence:"", jp:"もうすぐ", jpSentence:"" },
+  { en:"còn", enSentence:"", jp:"まだ", jpSentence:"" },
+  { en:"lại", enSentence:"", jp:"また", jpSentence:"" },
+  { en:"cũng", enSentence:"", jp:"〜も", jpSentence:"" },
+  { en:"chỉ", enSentence:"", jp:"ただ〜だけ", jpSentence:"" },
+  { en:"mới chỉ", enSentence:"", jp:"まだ〜だけ", jpSentence:"" },
+  { en:"gần như", enSentence:"", jp:"ほぼ", jpSentence:"" },
+  { en:"hầu như", enSentence:"", jp:"ほとんど", jpSentence:"" },
+  { en:"hoàn toàn", enSentence:"", jp:"完全に", jpSentence:"" },
+  { en:"đúng", enSentence:"", jp:"正しく", jpSentence:"" },
+  { en:"sai", enSentence:"", jp:"間違って", jpSentence:"" },
+  { en:"nhanh", enSentence:"", jp:"速く", jpSentence:"" },
+  { en:"chậm", enSentence:"", jp:"遅く", jpSentence:"" },
+  { en:"tốt", enSentence:"", jp:"うまく", jpSentence:"" },
+  { en:"kém", enSentence:"", jp:"下手に", jpSentence:"" },
+  { en:"giỏi", enSentence:"", jp:"上手に", jpSentence:"" },
+  { en:"dễ", enSentence:"", jp:"簡単に", jpSentence:"" },
+  { en:"khó", enSentence:"", jp:"難しく", jpSentence:"" },
+  { en:"rõ ràng", enSentence:"", jp:"はっきりと", jpSentence:"" },
+  { en:"thật", enSentence:"", jp:"本当に", jpSentence:"" },
+  { en:"chắc", enSentence:"", jp:"たぶん", jpSentence:"" },
+  { en:"chắc chắn", enSentence:"", jp:"確実に", jpSentence:"" },
+  { en:"có lẽ", enSentence:"", jp:"おそらく", jpSentence:"" },
+  { en:"có thể", enSentence:"", jp:"たぶん／可能性がある", jpSentence:"" },
+  { en:"không", enSentence:"", jp:"〜ない", jpSentence:"" },
+  { en:"chẳng", enSentence:"", jp:"全く〜ない", jpSentence:"" },
+  { en:"chưa", enSentence:"", jp:"まだ〜ない", jpSentence:"" },
+  { en:"đâu", enSentence:"", jp:"決して〜ない", jpSentence:"" },
+  { en:"gì", enSentence:"", jp:"何も", jpSentence:"" },
+  { en:"ở đây", enSentence:"", jp:"ここで", jpSentence:"" },
+  { en:"ở đó", enSentence:"", jp:"そこで", jpSentence:"" },
+  { en:"ở kia", enSentence:"", jp:"あそこで", jpSentence:"" },
+  { en:"này", enSentence:"", jp:"ここで（指示）", jpSentence:"" },
+  { en:"đó", enSentence:"", jp:"そこで（指示）", jpSentence:"" },
+  { en:"hôm nay", enSentence:"", jp:"今日", jpSentence:"" },
+  { en:"hôm qua", enSentence:"", jp:"昨日", jpSentence:"" },
+  { en:"ngày mai", enSentence:"", jp:"明日", jpSentence:"" },
+  { en:"bây giờ", enSentence:"", jp:"今", jpSentence:"" },
+  { en:"lúc này", enSentence:"", jp:"今この時", jpSentence:"" },
+  { en:"sớm", enSentence:"", jp:"早く", jpSentence:"" },
+  { en:"muộn", enSentence:"", jp:"遅く", jpSentence:"" },
+  { en:"ngay", enSentence:"", jp:"すぐに", jpSentence:"" },
+  { en:"liền", enSentence:"", jp:"すぐ", jpSentence:"" },
+  { en:"lâu", enSentence:"", jp:"長く", jpSentence:"" },
+  { en:"luôn luôn", enSentence:"", jp:"常に", jpSentence:"" },
+  { en:"mãi", enSentence:"", jp:"ずっと", jpSentence:"" },
+  { en:"tạm thời", enSentence:"", jp:"一時的に", jpSentence:"" },
+  { en:"nhanh chóng", enSentence:"", jp:"迅速に", jpSentence:"" },
+  { en:"chậm chạp", enSentence:"", jp:"のろのろと", jpSentence:"" },
+  { en:"cùng", enSentence:"", jp:"一緒に", jpSentence:"" },
+  { en:"riêng", enSentence:"", jp:"別々に", jpSentence:"" },
+  { en:"một mình", enSentence:"", jp:"一人で", jpSentence:"" },
+  { en:"cùng nhau", enSentence:"", jp:"一緒に", jpSentence:"" },
+  { en:"riêng lẻ", enSentence:"", jp:"個別に", jpSentence:"" },
+  { en:"ngoài ra", enSentence:"", jp:"そのほかに", jpSentence:"" },
+  { en:"thêm", enSentence:"", jp:"さらに", jpSentence:"" },
+  { en:"nữa", enSentence:"", jp:"もう", jpSentence:"" },
+  { en:"lại nữa", enSentence:"", jp:"さらにまた", jpSentence:"" },
+  { en:"tiếp tục", enSentence:"", jp:"続けて", jpSentence:"" },
+  { en:"xong", enSentence:"", jp:"終わって", jpSentence:"" },
+  { en:"xong rồi", enSentence:"", jp:"もう終わった", jpSentence:"" },
+  { en:"rồi", enSentence:"", jp:"すでに", jpSentence:"" },
+  { en:"chưa xong", enSentence:"", jp:"まだ終わっていない", jpSentence:"" },
+  { en:"hết", enSentence:"", jp:"全部", jpSentence:"" },
+  { en:"nhiều", enSentence:"", jp:"多く", jpSentence:"" },
+  { en:"ít", enSentence:"", jp:"少なく", jpSentence:"" },
+  { en:"đủ", enSentence:"", jp:"十分に", jpSentence:"" },
+  { en:"quá nhiều", enSentence:"", jp:"多すぎる", jpSentence:"" },
+  { en:"quá ít", enSentence:"", jp:"少なすぎる", jpSentence:"" },
+  { en:"thế nào", enSentence:"", jp:"どのように", jpSentence:"" },
+  { en:"sao", enSentence:"", jp:"なぜ／どう", jpSentence:"" },
+  { en:"bao nhiêu", enSentence:"", jp:"いくつ／どれくらい", jpSentence:"" },
+  { en:"mấy", enSentence:"", jp:"いくつ", jpSentence:"" },
+  { en:"bao giờ", enSentence:"", jp:"いつ", jpSentence:"" }
+],
+  preposition: [
+  { en:"ở", enSentence:"", jp:"〜に／〜で", jpSentence:"" },
+  { en:"trên", enSentence:"", jp:"〜の上に", jpSentence:"" },
+  { en:"dưới", enSentence:"", jp:"〜の下に", jpSentence:"" },
+  { en:"trong", enSentence:"", jp:"〜の中に", jpSentence:"" },
+  { en:"ngoài", enSentence:"", jp:"〜の外に", jpSentence:"" },
+  { en:"trước", enSentence:"", jp:"〜の前に", jpSentence:"" },
+  { en:"sau", enSentence:"", jp:"〜の後に", jpSentence:"" },
+  { en:"giữa", enSentence:"", jp:"〜の間に", jpSentence:"" },
+  { en:"bên", enSentence:"", jp:"〜の側に", jpSentence:"" },
+  { en:"cạnh", enSentence:"", jp:"〜の隣に", jpSentence:"" },
+  { en:"gần", enSentence:"", jp:"〜の近くに", jpSentence:"" },
+  { en:"xa", enSentence:"", jp:"〜から遠くに", jpSentence:"" },
+  { en:"với", enSentence:"", jp:"〜と", jpSentence:"" },
+  { en:"cho", enSentence:"", jp:"〜に（与える）", jpSentence:"" },
+  { en:"từ", enSentence:"", jp:"〜から", jpSentence:"" },
+  { en:"đến", enSentence:"", jp:"〜まで／〜へ", jpSentence:"" },
+  { en:"về", enSentence:"", jp:"〜について／〜へ", jpSentence:"" },
+  { en:"bằng", enSentence:"", jp:"〜で（手段）", jpSentence:"" },
+  { en:"theo", enSentence:"", jp:"〜に従って", jpSentence:"" },
+  { en:"vì", enSentence:"", jp:"〜のために（理由）", jpSentence:"" },
+  { en:"do", enSentence:"", jp:"〜によって", jpSentence:"" },
+  { en:"nhờ", enSentence:"", jp:"〜のおかげで", jpSentence:"" },
+  { en:"như", enSentence:"", jp:"〜のように", jpSentence:"" },
+  { en:"hơn", enSentence:"", jp:"〜より", jpSentence:"" },
+  { en:"kém", enSentence:"", jp:"〜より劣る", jpSentence:"" },
+  { en:"so với", enSentence:"", jp:"〜と比べて", jpSentence:"" },
+  { en:"cùng", enSentence:"", jp:"〜と一緒に", jpSentence:"" },
+  { en:"không", enSentence:"", jp:"〜なしで", jpSentence:"" },
+  { en:"trừ", enSentence:"", jp:"〜を除いて", jpSentence:"" },
+  { en:"ngoài ra", enSentence:"", jp:"〜以外に", jpSentence:"" },
+  { en:"quanh", enSentence:"", jp:"〜の周りに", jpSentence:"" },
+  { en:"dọc", enSentence:"", jp:"〜に沿って", jpSentence:"" },
+  { en:"theo sau", enSentence:"", jp:"〜の後に続いて", jpSentence:"" },
+  { en:"trước khi", enSentence:"", jp:"〜の前に（時）", jpSentence:"" },
+  { en:"sau khi", enSentence:"", jp:"〜の後に（時）", jpSentence:"" },
+  { en:"trong khi", enSentence:"", jp:"〜の間に（同時）", jpSentence:"" },
+  { en:"đối với", enSentence:"", jp:"〜に対して", jpSentence:"" },
+  { en:"về phía", enSentence:"", jp:"〜の方向に", jpSentence:"" },
+  { en:"bên trong", enSentence:"", jp:"〜の内側に", jpSentence:"" },
+  { en:"bên ngoài", enSentence:"", jp:"〜の外側に", jpSentence:"" },
+  { en:"bên cạnh", enSentence:"", jp:"〜のそばに", jpSentence:"" },
+  { en:"ở giữa", enSentence:"", jp:"〜の中央に", jpSentence:"" },
+  { en:"ở trên", enSentence:"", jp:"〜の上に", jpSentence:"" },
+  { en:"ở dưới", enSentence:"", jp:"〜の下に", jpSentence:"" },
+  { en:"ở gần", enSentence:"", jp:"〜の近くに", jpSentence:"" },
+  { en:"ở xa", enSentence:"", jp:"〜から遠くに", jpSentence:"" },
+  { en:"từ trong", enSentence:"", jp:"〜の中から", jpSentence:"" },
+  { en:"từ ngoài", enSentence:"", jp:"〜の外から", jpSentence:"" },
+  { en:"cho đến", enSentence:"", jp:"〜までずっと", jpSentence:"" },
+  { en:"kể từ", enSentence:"", jp:"〜以来", jpSentence:"" }
+]
+  };
+
+  // ===== 状態管理 =====
+  let currentCategoryId = null;
+  let currentIndex = 0;
+  let hasShownJapanese = false;
+  let isSavedView = false;
+
+  // 保存済み（"categoryId:en" の配列）
+  let savedKeys = JSON.parse(localStorage.getItem("pocketWordsSaved") || "[]");
+
+  // DOM取得
+  const homeView      = document.getElementById("homeView");
+  const cardView      = document.getElementById("cardView");
+  const aboutView     = document.getElementById("aboutView");
+  const categoryLabel = document.getElementById("categoryLabel");
+  const backLink      = document.getElementById("backLink");
+
+  const card          = document.getElementById("card");
+  const counterText   = document.getElementById("counterText");
+  const enWordEl      = document.getElementById("enWord");
+  const enSentenceEl  = document.getElementById("enSentence");
+  const jpWordEl      = document.getElementById("jpWord");
+  const jpSentenceEl  = document.getElementById("jpSentence");
+
+  const starToggle    = document.getElementById("starToggle");
+  const slider        = document.getElementById("cardSlider");
+  const sliderWrap    = document.getElementById("sliderWrap");
+  const emptySavedMsg = document.getElementById("emptySavedMessage");
+  const savedCountEl  = document.getElementById("savedCount");
+
+  // ===== ユーティリティ =====
+  function makeKey(catId, wordObj){
+    return catId + ":" + wordObj.en;
+  }
+
+  function getCategoryNameJa(id){
+    const map = {
+      basic:"基本単語",
+      verb:"動詞",
+      noun:"名詞",
+      adjective:"形容詞",
+     adverb:"副詞",
+      preposition:"前置詞",
+      saved:"保存済み"
+    };
+    return map[id] || "";
+  }
+
+  function getSavedWordList(){
+    const result = [];
+    savedKeys.forEach(key=>{
+      const [catId,en] = key.split(":");
+      const list = wordSets[catId];
+      if(!list) return;
+      const w = list.find(item=>item.en === en);
+      if(w){
+        result.push(Object.assign({_categoryId:catId}, w));
+      }
+    });
+    return result;
+  }
+
+  function getCurrentList(){
+    if(isSavedView){
+      return getSavedWordList();
+    }
+    return wordSets[currentCategoryId] || [];
+  }
+
+  function updateSavedCount(){
+    savedCountEl.textContent = savedKeys.length + "語";
+  }
+
+  updateSavedCount();
+
+  // ===== 分野カードのクリック =====
+  document.querySelectorAll(".category-card").forEach(cardEl=>{
+    cardEl.addEventListener("click", ()=>{
+      const id = cardEl.getAttribute("data-id");
+
+      if(id === "saved"){
+        openSaved();
+      }else if(id === "about"){
+        openAbout();
+      }else{
+        openCategory(id);
+      }
+    });
+  });
+
+  function openCategory(id){
+    isSavedView = false;
+    currentCategoryId = id;
+    currentIndex = 0;
+    hasShownJapanese = false;
+    homeView.style.display  = "block";
+    aboutView.style.display = "none";
+    homeView.style.display  = "none";
+    cardView.style.display  = "block";
+    categoryLabel.textContent = getCategoryNameJa(id);
+    renderCard();
+  }
+
+  function openSaved(){
+    isSavedView = true;
+    currentCategoryId = "saved";
+    currentIndex = 0;
+    hasShownJapanese = false;
+    homeView.style.display  = "none";
+    aboutView.style.display = "none";
+    cardView.style.display  = "block";
+    categoryLabel.textContent = getCategoryNameJa("saved");
+    renderCard();
+  }
+
+  function openAbout(){
+    // About表示
+    homeView.style.display  = "none";
+    cardView.style.display  = "none";
+    aboutView.style.display = "block";
+    if("speechSynthesis" in window){
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  function backFromAbout(){
+    aboutView.style.display = "none";
+    homeView.style.display  = "block";
+  }
+
+  // ===== カード表示 =====
+  function renderCard(){
+    const list = getCurrentList();
+
+    if(list.length === 0){
+      card.style.display = "none";
+      sliderWrap.style.display = "none";
+      emptySavedMsg.style.display = isSavedView ? "block" : "none";
+      return;
+    }else{
+      card.style.display = "flex";
+      sliderWrap.style.display = "block";
+      emptySavedMsg.style.display = "none";
+    }
+
+    const w = list[currentIndex];
+
+    card.classList.remove("show-jp");
+    hasShownJapanese = false;
+
+    counterText.textContent = (currentIndex+1) + " / " + list.length;
+    enWordEl.textContent = w.en;
+    enSentenceEl.textContent = w.enSentence;
+    jpWordEl.textContent = w.jp;
+    jpSentenceEl.textContent = w.jpSentence;
+
+    slider.min  = 1;
+    slider.max  = list.length;
+    slider.value = currentIndex + 1;
+
+    updateStarIcon();
+  }
+
+  function updateStarIcon(){
+    const list = getCurrentList();
+    if(list.length === 0){
+      starToggle.style.visibility = "hidden";
+      return;
+    }
+    starToggle.style.visibility = "visible";
+
+    const w = list[currentIndex];
+    const catId = isSavedView ? w._categoryId : currentCategoryId;
+    const key = makeKey(catId, w);
+    const saved = savedKeys.includes(key);
+
+    starToggle.textContent = saved ? "★" : "☆";
+    starToggle.classList.toggle("saved", saved);
+  }
+
+  // ===== カードタップ：1回→日本語＋音声 / 2回→次へ =====
+  card.addEventListener("click", ()=>{
+    const list = getCurrentList();
+    if(list.length === 0) return;
+
+    if(!hasShownJapanese){
+      hasShownJapanese = true;
+      card.classList.add("show-jp");
+      speakVietnamese(enWordEl.textContent);
+    }else{
+      currentIndex = (currentIndex + 1) % list.length;
+      renderCard();
+    }
+  });
+
+  // ===== スタータップ：保存/解除 =====
+  starToggle.addEventListener("click", (e)=>{
+    e.stopPropagation(); // カードクリックイベントを止める
+    const list = getCurrentList();
+    if(list.length === 0) return;
+
+    const w = list[currentIndex];
+    const catId = isSavedView ? w._categoryId : currentCategoryId;
+    const key = makeKey(catId, w);
+    const idx = savedKeys.indexOf(key);
+
+    if(idx === -1){
+      savedKeys.push(key);
+    }else{
+      savedKeys.splice(idx,1);
+    }
+    localStorage.setItem("pocketWordsSaved", JSON.stringify(savedKeys));
+    updateSavedCount();
+
+    if(isSavedView){
+      const newList = getSavedWordList();
+      if(newList.length === 0){
+        renderCard();
+        return;
+      }
+      if(currentIndex >= newList.length){
+        currentIndex = newList.length - 1;
+      }
+    }
+
+    renderCard();
+  });
+
+  // ===== スライダー操作 =====
+  slider.addEventListener("input", ()=>{
+    const list = getCurrentList();
+    if(list.length === 0) return;
+    let idx = Number(slider.value) - 1;
+    if(idx < 0) idx = 0;
+    if(idx >= list.length) idx = list.length - 1;
+    currentIndex = idx;
+    renderCard();
+    incrementWordView();
+  });
+
+  // ===== 戻る =====
+  backLink.addEventListener("click", ()=>{
+    cardView.style.display  = "none";
+    aboutView.style.display = "none";
+    homeView.style.display  = "block";
+    if("speechSynthesis" in window){
+      window.speechSynthesis.cancel();
+    }
+  });
+
+  // ===== ベトナム語音声（※英語→ベトナム語に変更） =====
+  function speakVietnamese(text){
+    if(!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "vi-VN";
+    u.rate = 1.0;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+/** ====== 日付ユーティリティ（日本時間で判定） ====== */
+function todayJST(){
+  const now = new Date();
+  // JSTの「日付」(YYYY-MM-DD) を作る
+  const jst = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Tokyo" }));
+  return jst.toISOString().slice(0,10);
+}
+function addDays(ymd, diff){
+  const [y,m,d] = ymd.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m-1, d));
+  dt.setUTCDate(dt.getUTCDate() + diff);
+  return dt.toISOString().slice(0,10);
+}
+
+/** ====== 保存データ ======
+  studyDays: ["YYYY-MM-DD", ...]  // 学習した日
+  lastStudy: "YYYY-MM-DD"         // 最終学習日
+  streak: number                  // 連続日数
+  totalViews: number              // 総単語閲覧数
+*/
+function load(key, fallback){
+  try{
+    const v = localStorage.getItem(key);
+    return v === null ? fallback : JSON.parse(v);
+  }catch(e){
+    return fallback;
+  }
+}
+function save(key, value){
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+/** ====== 学習日を1回だけ記録（その日初回の時だけstreak更新） ====== */
+function markStudyDone(){
+  const today = todayJST();
+  const yesterday = addDays(today, -1);
+
+  let studyDays = load("studyDays", []);
+  let lastStudy = load("lastStudy", null);
+  let streak = load("streak", 0);
+
+  // その日の初回学習なら記録
+  if (!studyDays.includes(today)) {
+    studyDays.push(today);
+    save("studyDays", studyDays);
+
+    // 連続判定
+    if (lastStudy === yesterday) {
+      streak = streak + 1;
+    } else if (lastStudy === today) {
+      // あり得ないが保険
+    } else {
+      streak = 1; // リセットして今日から
+    }
+    lastStudy = today;
+
+    save("streak", streak);
+    save("lastStudy", lastStudy);
+  }
+
+  renderStats();
+}
+
+/** ====== 単語閲覧数を加算 ====== */
+function incrementWordView(count=1){
+  const total = Number(localStorage.getItem("totalViews") || "0") + count;
+  localStorage.setItem("totalViews", String(total));
+
+  // 「単語を見た」＝学習した日にするのが自然
+  markStudyDone();
+}
+
+/** ====== 表示更新 ====== */
+function renderStats(){
+  const streak = load("streak", 0);
+  const studyDays = load("studyDays", []);
+  const totalViews = Number(localStorage.getItem("totalViews") || "0");
+
+  const streakEl = document.getElementById("streak");
+  const totalDaysEl = document.getElementById("totalDays");
+  const totalViewsEl = document.getElementById("totalViews");
+
+  if (streakEl) streakEl.textContent = `🔥 連続学習：${streak}日`;
+  if (totalDaysEl) totalDaysEl.textContent = `📅 累計学習：${studyDays.length}日`;
+  if (totalViewsEl) totalViewsEl.textContent = `⭐ 総単語閲覧数：${totalViews}回`;
+}
+
+/** ====== 初期表示 ====== */
+renderStats();
+
+/** ====== 使い方 ======
+  - 単語を表示したタイミングで incrementWordView() を呼ぶ
+  - 例：単語カードを開いたとき / 次へボタンを押したとき 等
+*/
+</script>
+</body>
+</html>
